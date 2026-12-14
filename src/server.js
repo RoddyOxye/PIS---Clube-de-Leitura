@@ -39,6 +39,30 @@ app.get('/api/livros/:id', async (req, res) => {
     }
 });
 
+app.get('/api/autores', async (req, res) => {
+    try {
+        const [autores] = await db.execute(
+            'SELECT id_autor, nome FROM autor ORDER BY nome'
+        );
+        res.json(autores);
+    } catch (error) {
+        console.error('Erro ao consultar autores: ', error.mensage);
+        res.status(500).json({ mensagem: 'Não foi possivel carregar os autores.'});
+    }
+});
+
+app.get('/api/generos', async (req, res) => {
+    try {
+        const [generos] = await db.execute (
+            'SELECT id_genero, nome FROM genero ORDER BY nome'
+        );
+        res.json(generos)
+    } catch (error) {
+        console.error('Erro ao consultar géneros:', error.message);
+        res.status(500).json({mensagem: 'Não foi possivel carregar os géneros.'});
+    }
+});
+
 app.listen(port, () => {
     console.log('Servidor disponível em http://localhost:' + port);
 })
