@@ -133,6 +133,37 @@ app.post('/api/livros', async (req, res) => {
     }
 });
 
+app.patch( '/api/livros/:id', async (req, res) => {
+    const id = Number(req.params.id);
+    const titulo = typeof req.body?.titulo === 'string' ? req.body.titulo.trim() : '';
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+        return res.status(400).json({ mensagem: 'ID inválido.'});
+    }
+
+    if (!titulo || titulo.length > 255) {
+        return res.status(400).json({ mensagem: 'Titulo inválido. Deve ser uma string com no máximo 255 caracteres.'});
+    }
+
+    try {
+        await db.execute(
+            'UPDATE livro SET titulo = ? WHERE id_livro = ?', [titulo, id]
+        );
+
+        const [livros] = await db.execute(
+            'SELECT id_livro, titulo FROM livro WHERE id_livro = ?', [id]
+        );
+
+        if (livros.length === 0) {
+            return res.status(404).json({ mensagem: 'Livro não encontrado.'});
+        }
+        return res.json(livros[0]);
+    }catch (error) {
+        console.error('Erro ao editar o livro: ', error.message);
+        return res.status(500).json({ mensagem: 'Não foi possível editar o livro.'});
+    }
+});
+
 app.listen(port, () => {
     console.log('Servidor disponível em http://localhost:' + port);
 })
