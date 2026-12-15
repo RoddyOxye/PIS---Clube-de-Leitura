@@ -164,6 +164,33 @@ app.patch( '/api/livros/:id', async (req, res) => {
     }
 });
 
+app.delete('/api/livros/:id', async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+        return res.status(400).json({ mensagem: 'ID inválido.'});
+    }
+
+    try{
+        const [resultado] = await db.execute(
+            'DELETE FROM livro WHERE id_livro = ?', [id]
+        );
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({ mensagem: 'Livro não encontrado.'});
+        }
+        return res.status(204).end();
+    }catch (error) {
+        if(error.code === 'ER_ROW_IS_REFERENCED_2') {
+            return res.status(409).json({
+                mensagem: 'Não é possível apagar um livro associado a uma sessão.'
+            });
+        }
+        console.error('Erro ao apagar o livro: ', error.message);
+        return res.status(500).json({ mensagem: 'Não foi possível apagar o livro.'});
+    }
+});
+
 app.listen(port, () => {
     console.log('Servidor disponível em http://localhost:' + port);
 })
