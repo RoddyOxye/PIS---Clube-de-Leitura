@@ -3,6 +3,8 @@ const app = express();
 app.use(express.json());
 const port = 3000;
 const db = require('./db');
+const swaggerUI = require('swagger-ui-express');
+const swaggerDocument = require('./swagger');
 
 app.get('/api/estado', (req, res) => {
     res.json({ mensagem: 'API do Clube de Leitura está a funcionar!' });
@@ -190,6 +192,8 @@ app.delete('/api/livros/:id', async (req, res) => {
         return res.status(500).json({ mensagem: 'Não foi possível apagar o livro.'});
     }
 });
+
+app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swaggerDocument));
 
 app.listen(port, () => {
     console.log('Servidor disponível em http://localhost:' + port);
