@@ -1,3 +1,5 @@
+const { response } = require("express");
+
 module.exports = {
     openapi: '3.0.3',
     info: {
@@ -83,6 +85,43 @@ module.exports = {
                 },
             },
 
+            patch: {
+                summary : 'Atualizar informações de um livro',
+                tags: ['Livros'],
+                requestBody : {
+                    required : true,
+                    content : {
+                        'application/json' : {
+                            schema: {
+                                type: 'object',
+                                required: ['titulo'],
+                                properties: {
+                                    titulo : { type: 'string', minLength: 1 , maxLength: 255 },
+                                },
+                            },
+                            example: { titulo: 'Livro de teste editado'},
+                        },
+                    },
+                },
+                responses: {
+                    '200' : { description : 'Livro editado com sucesso.'},
+                    '400' : { description : 'ID ou titulo inválido!'},
+                    '404' : { description : 'Livro não encontrado'},
+                    '500' : { description : 'Não é possivel encontrar o Livro'},
+                },
+            },
+
+            delete : {
+                summary : 'Apagar um Livro',
+                tags : ['Livros'],
+                responses : {
+                    '204' : { description : 'Livro apagado com sucesso.'},
+                    '400' : { description : 'ID inválido!'},
+                    '404' : { description : 'Livro não encontrado'},
+                    '409' : { description : 'Livro associado a uma sessão!'},
+                    '500' : { description : 'Não foi possivel apagar o Livro'},
+                },
+            },
             
         },
     },

@@ -193,6 +193,82 @@ app.delete('/api/livros/:id', async (req, res) => {
     }
 });
 
+app.post('/api/autores', async (req, res) => {
+    const nome = typeof req.body?.nome === 'string' ? req.body.nome.trim() : '';
+
+    if (!nome || nome.length > 150) {
+        return res.status(400).json({ mensagem: 'Nome inválido. Deve ser uma string com no máximo 150 caracteres.'});
+    }
+
+    try {
+        const [resultado] = await db.execute(
+            'INSERT INTO autor (nome) VALUES (?)', [nome]
+        );
+
+        return res.status(201).json({
+            id_autor: resultado.insertId,
+            nome: nome,
+        });
+    }catch (error) {
+        console.error('Erro ao criar autor: ', error.message);
+        return res.status(500).json({ mensagem: 'Não foi possível criar o autor.'});
+    }
+}),
+
+app.patch('/api/autores/:id', async (req, res) => {
+    const id = Number(req.params.id);
+    const nome = typeof req.body?.nome === 'string' ? req.body.nome.trim() : '';
+
+    if (!Number.isSafeInteger(id) || id < 1){
+        return res.status(400).json({ mensagem: 'ID inválido.'});
+    }
+
+    if (!nome || nome.length > 150){
+        return res.status(400).json({ mensagem: 'Indica um nome com até 150 caracteres.'});
+    }
+
+    try{
+        await db.execute('UPDATE autor SET nome = ? WHERE id_autor = ?', [nome, id]);
+
+        const [autores] = await db.execute(
+            'SELECT id_autor, nome FROM autor WHERE id_autor = ?', [id]
+        );
+
+        if (autores.length === 0) {
+            return res.status(404).json({ mensagem: 'Autor não encontrado.'});
+        }
+        return res.json(autores[0]);
+    } catch (error) {
+        console.error('Erro ao editar o autor: ', error.message);
+        return res.status(500).json({ mensagem: 'Não foi possível editar o autor.'});
+    }
+});
+
+app.delete('/api/autores/:id', async (req, res) => {
+    const id = Number(req.params.id);
+
+    if(!Number.isSafeInteger(id) || id < 1) {
+        return res.status(400).json({ mensagem: 'ID inválido.'});
+    }
+
+    try {
+        const [resultado] = await db.execute(
+            'DELETE FROM autor WHERE id_autor = ?', [id]
+        );
+
+        if(resultado.affectedRows === 0) {
+            return res.status(404).json({ mensagem: 'Autor não encontrado.'});
+        }
+        return res.status(204).end();
+    }catch (error) {
+        if (error.code === 'ER_ROW_IS_REFERENCED_2') {
+            return res.status(409).json({ mensagem: 'Este autor está associado a um livro e não pode ser apagado.'});
+        }
+        console.error('Erro ao apagar o autor: ', error.message);
+        return res.status(500).json({ mensagem: 'Não foi possível apagar o autor.'});
+    }
+});
+
 app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swaggerDocument));
 
 app.listen(port, () => {
