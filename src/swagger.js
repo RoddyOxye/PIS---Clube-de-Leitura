@@ -126,3 +126,77 @@ module.exports = {
         },
     },
 };
+
+for (const { caminho, nome, tag, maxLength} of [
+    { caminho: '/api/autores', nome: 'autor', tag: 'Autores', maxLength: 150 },
+    { caminho: '/api/generos', nome: 'genero', tag: 'Géneros', maxLength: 100 }
+]) {
+    const requestBody = {
+        required: true,
+        content: {
+            'application/json': {
+                schema: {
+                    type: 'object',
+                    required: [nome],
+                    properties: {
+                        [nome]: { type: 'string', minLength: 1, maxLength },
+                    },
+                },
+                example: { [nome]: `${tag} de teste` },
+            },
+        },
+    };
+    const conflito = nome === 'género' ? { '409': { description:'Já existe um género com esse nome.' } } : {};
+
+    module.exports.paths[caminho] = {
+        get: {
+            summary: `Listar ${tag.toLocaleLowerCase()}`,
+            tags: [tag],
+            responses: {
+                '200' : { description: 'Lista devolvida com sucesso.' },
+                '500' : { description: 'Erro ao consultar lista.' },
+            },
+        },
+        post: {
+            summary: `Criar um ${nome}`,
+            tags: [tag], requestBody,
+            responses: {
+                '201' : { description: 'Registo criado. Devolve o ID e o nome.' },
+                '400' : { description: 'Dados inválidos.' }, ...conflito,
+                '500' : { description: 'Erro ao criar registo.' },
+            },
+        },
+    };
+    
+    module.exports.paths[`${caminho}/{id}`] = {
+        parameters: [
+            {
+                name: 'id',
+                in: 'path',
+                required: true,
+                schema: { type: 'integer', minimum: 1 },
+            },
+        ],
+        patch: {
+            summary: `Atualizar ${nome}`,
+            tags: [tag], requestBody,
+            responses: {
+                '200' : {description: 'Registo atualizado com sucesso.'},
+                '400' : {description: 'ID ou nome inválido.'},
+                '404' : {description: 'Registo não encontrado.'}, ...conflito,
+                '500' : {description: 'Erro ao atualizar registo.'},
+            },
+        },
+        delete: {
+            summary: `Apagar ${nome}`,
+            tags: [tag],
+            responses: {
+                '204' : {description: 'Registo apagado com sucesso.'},
+                '400' : {description: 'ID inválido.'},
+                '404' : {description: 'Registo não encontrado.'},
+                '409' : {description: 'Registo associado a um livro.'},
+                '500' : {description: 'Erro ao apagar registo.'},
+            },
+        },
+    };
+}
