@@ -3,6 +3,7 @@ const router = express.Router();
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const db = require('./db');
+const autenticar = require('./middleware/autenticacao');
 
 if (!process.env.JWT_SECRET) {
     throw new Error('JWT_SECRET não configurado.');
@@ -98,6 +99,10 @@ router.post('/login', async (req, res) => {
         console.error(erro);
         res.status(500).json({ mensagem: 'Erro ao iniciar sessão.' });
     }
+});
+
+router.get('/perfil', autenticar, async (req, res) => {
+    res.json(req.utilizador);
 });
 
 module.exports = router;
