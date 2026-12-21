@@ -1,8 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const db = require('./db');
+const autenticar = require('./middleware/autenticacao');
+const administrador = require('./middleware/autorizacao');
 
-router.get('/', async (req, res) => {
+router.get('/', autenticar, administrador, async (req, res) => {
     try{
         const [autores] = await db.execute(
             'SELECT id_autor, nome FROM autor ORDER BY nome'
@@ -13,7 +15,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', autenticar, administrador, async (req, res) => {
     const { nome } = req.body ?? {};
 
     if (typeof nome !== 'string' || !nome.trim() || nome.length > 150) {
@@ -30,7 +32,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.patch('/:id', async (req, res) => {
+router.patch('/:id', autenticar, administrador, async (req, res) => {
     const id = Number(req.params.id);
     const { nome } = req.body ?? {};
     
@@ -56,7 +58,7 @@ router.patch('/:id', async (req, res) => {
     }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', autenticar, administrador, async (req, res) => {
     const id = Number(req.params.id);
 
     if(!Number.isSafeInteger(id) || id < 1) {

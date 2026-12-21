@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const db = require('./db');
+const autenticar = require('./middleware/autenticacao');
+const administrador = require('./middleware/autorizacao');
 
 function validarIds(ids) {
     return Array.isArray(ids) && ids.length > 0 &&
@@ -40,7 +42,7 @@ function validarLivro(dados) {
     }
 }
 
-router.get('/', async (req, res) => {
+router.get('/', autenticar, administrador, async (req, res) => {
     try {
         const [livros] = await db.execute(
             'SELECT id_livro, titulo, isbn, ano_publicacao, capa_url FROM livro ORDER BY titulo'
@@ -53,7 +55,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', autenticar, administrador, async (req, res) => {
     const id = Number(req.params.id);
 
     if (!Number.isSafeInteger(id) || id < 1) {
@@ -76,7 +78,7 @@ router.get('/:id', async (req, res) => {
     }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', autenticar, administrador, async (req, res) => {
     const {
         titulo, isbn, autores, generos,
         ano_publicacao = null,
@@ -112,9 +114,7 @@ router.post('/', async (req, res) => {
         );
 
         const id = resultado.insertId;
-
         await guardarRelacoes(ligacao, id, autores, generos);
-
         await ligacao.commit();
 
         res.location('/api/livros/' + id)
@@ -128,7 +128,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.patch('/:id', async (req, res) => {
+router.patch('/:id', autenticar, administrador, async (req, res) => {
     const id = Number(req.params.id);
     const dados = req.body;
 
@@ -198,7 +198,7 @@ router.patch('/:id', async (req, res) => {
     }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', autenticar, administrador, async (req, res) => {
     const id = Number(req.params.id);
 
     if (!Number.isSafeInteger(id) || id < 1) {
