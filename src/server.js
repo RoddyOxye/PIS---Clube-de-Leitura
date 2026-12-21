@@ -4,6 +4,7 @@ const swaggerDocument = require('./swagger');
 const livros = require('./livros');
 const autores = require('./autores');
 const generos = require('./generos');
+const utilizadores = require('./utilizadores');
 const app = express();
 const porta = 3000;
 const host = '127.0.0.1';
@@ -19,7 +20,7 @@ app.get('/api/estado', (req, res) => {
 app.use('/api/livros', livros);
 app.use('/api/autores', autores);
 app.use('/api/generos', generos);
-
+app.use('/api/utilizadores', utilizadores);
 app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swaggerDocument));
 
 app.listen(porta, host, () => {
