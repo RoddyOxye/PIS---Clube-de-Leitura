@@ -1,11 +1,9 @@
 const express = require('express');
 const swaggerUI = require('swagger-ui-express');
-
 const db = require('./db');
-const { criarLivro, editarLivro } = require('./livros');
+const livros = require('./livros');
 const autores = require('./autores');
 const swaggerDocument = require('./swagger');
-
 const app = express();
 const porta = 3000;
 const host = '127.0.0.1';
@@ -16,77 +14,10 @@ app.get('/api/estado', (req, res) => {
     res.json({ mensagem: 'API do Clube de Leitura a funcionar!' });
 });
 
-app.get('/api/livros', async (req, res) => {
-    try {
-        const [livros] = await db.execute(
-            'SELECT id_livro, titulo, isbn, ano_publicacao, capa_url FROM livro ORDER BY titulo'
-        );
-
-        res.json(livros);
-    } catch (erro) {
-        console.error(erro);
-        res.status(500).json({ mensagem: 'Erro ao consultar livros.' });
-    }
-});
-
-app.get('/api/livros/:id', async (req, res) => {
-    const id = Number(req.params.id);
-
-    if (!Number.isSafeInteger(id) || id < 1) {
-        return res.status(400).json({ mensagem: 'ID inválido.' });
-    }
-
-    try {
-        const [livros] = await db.execute(
-            'SELECT * FROM livro WHERE id_livro = ?', [id]
-        );
-
-        if (livros.length === 0) {
-            return res.status(404).json({ mensagem: 'Livro não encontrado.' });
-        }
-
-        res.json(livros[0]);
-    } catch (erro) {
-        console.error(erro);
-        res.status(500).json({ mensagem: 'Erro ao consultar livro.' });
-    }
-});
-
-app.post('/api/livros', criarLivro);
-
-app.patch('/api/livros/:id', editarLivro);
-
-app.delete('/api/livros/:id', async (req, res) => {
-    const id = Number(req.params.id);
-
-    if (!Number.isSafeInteger(id) || id < 1) {
-        return res.status(400).json({ mensagem: 'ID inválido.' });
-    }
-
-    try {
-        const [resultado] = await db.execute(
-            'DELETE FROM livro WHERE id_livro = ?', [id]
-        );
-
-        if (resultado.affectedRows === 0) {
-            return res.status(404).json({ mensagem: 'Livro não encontrado.' });
-        }
-
-        res.status(204).end();
-
-    } catch (erro) {
-        if (erro.code === 'ER_ROW_IS_REFERENCED_2') {
-            return res.status(409).json({
-                mensagem: 'Livro associado a uma sessão.'
-            });
-        }
-
-        console.error(erro);
-        res.status(500).json({ mensagem: 'Erro ao apagar livro.' });
-    }
-});
-
+app.use('/api/livros', livros);
 app.use('/api/autores', autores);
+
+// GÉNEROS
 
 app.get('/api/generos', async (req, res) => {
     try {
@@ -151,7 +82,9 @@ app.patch('/api/generos/:id', async (req, res) => {
         );
 
         if (resultado.affectedRows === 0) {
-            return res.status(404).json({ mensagem: 'Género não encontrado.' });
+            return res.status(404).json({
+                mensagem: 'Género não encontrado.'
+            });
         }
 
         res.json({ id_genero: id, nome });
@@ -181,7 +114,9 @@ app.delete('/api/generos/:id', async (req, res) => {
         );
 
         if (resultado.affectedRows === 0) {
-            return res.status(404).json({ mensagem: 'Género não encontrado.' });
+            return res.status(404).json({
+                mensagem: 'Género não encontrado.'
+            });
         }
 
         res.status(204).end();

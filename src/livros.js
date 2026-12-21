@@ -1,3 +1,5 @@
+const express = require('express');
+const router = express.Router();
 const db = require('./db');
 
 function validarIds(ids) {
@@ -16,16 +18,11 @@ function validarLivro(dados) {
         return 'ISBN inválido.';
     }
 
-    if (dados.ano_publicacao != null &&
-        (!Number.isInteger(dados.ano_publicacao) ||
-         dados.ano_publicacao < 1 || dados.ano_publicacao > 65535)) {
-        return 'Ano de publicação inválido.';
-    }
-
-    if (dados.numero_paginas != null &&
-        (!Number.isInteger(dados.numero_paginas) ||
-         dados.numero_paginas < 1 || dados.numero_paginas > 65535)) {
-        return 'Número de páginas inválido.';
+    for (const valor of [dados.ano_publicacao, dados.numero_paginas]) {
+        if (valor != null &&
+            (!Number.isInteger(valor) || valor < 1 || valor > 65535)) {
+            return 'Ano de publicação ou número de páginas inválido.';
+        }
     }
 
     if (dados.sinopse != null &&
@@ -43,7 +40,43 @@ function validarLivro(dados) {
     }
 }
 
-async function criarLivro(req, res) {
+router.get('/', async (req, res) => {
+    try {
+        const [livros] = await db.execute(
+            'SELECT id_livro, titulo, isbn, ano_publicacao, capa_url FROM livro ORDER BY titulo'
+        );
+
+        res.json(livros);
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ mensagem: 'Erro ao consultar livros.' });
+    }
+});
+
+router.get('/:id', async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+        return res.status(400).json({ mensagem: 'ID inválido.' });
+    }
+
+    try {
+        const [livros] = await db.execute(
+            'SELECT * FROM livro WHERE id_livro = ?', [id]
+        );
+
+        if (livros.length === 0) {
+            return res.status(404).json({ mensagem: 'Livro não encontrado.' });
+        }
+
+        res.json(livros[0]);
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ mensagem: 'Erro ao consultar livro.' });
+    }
+});
+
+router.post('/', async (req, res) => {
     const {
         titulo, isbn, autores, generos,
         ano_publicacao = null,
@@ -80,32 +113,22 @@ async function criarLivro(req, res) {
 
         const id = resultado.insertId;
 
-        for (const autor of new Set(autores)) {
-            await ligacao.execute(
-                'INSERT INTO livro_autor VALUES (?, ?)', [id, autor]
-            );
-        }
-
-        for (const genero of new Set(generos)) {
-            await ligacao.execute(
-                'INSERT INTO livro_genero VALUES (?, ?)', [id, genero]
-            );
-        }
+        await guardarRelacoes(ligacao, id, autores, generos);
 
         await ligacao.commit();
 
-        return res.location('/api/livros/' + id)
+        res.location('/api/livros/' + id)
             .status(201).json({ id_livro: id });
 
     } catch (erro) {
-        if (ligacao) await ligacao.rollback();
-        return responderErro(res, erro);
+        ligacao = await reverter(ligacao);
+        responderErro(res, erro);
     } finally {
         if (ligacao) ligacao.release();
     }
-}
+});
 
-async function editarLivro(req, res) {
+router.patch('/:id', async (req, res) => {
     const id = Number(req.params.id);
     const dados = req.body;
 
@@ -118,8 +141,8 @@ async function editarLivro(req, res) {
         return res.status(400).json({ mensagem: 'Dados inválidos.' });
     }
 
-    if (dados.autores !== undefined && !validarIds(dados.autores) ||
-        dados.generos !== undefined && !validarIds(dados.generos)) {
+    if ((dados.autores !== undefined && !validarIds(dados.autores)) ||
+        (dados.generos !== undefined && !validarIds(dados.generos))) {
         return res.status(400).json({
             mensagem: 'Autores ou géneros inválidos.'
         });
@@ -137,6 +160,7 @@ async function editarLivro(req, res) {
 
         if (livros.length === 0) {
             await ligacao.rollback();
+
             return res.status(404).json({
                 mensagem: 'Livro não encontrado.'
             });
@@ -158,39 +182,93 @@ async function editarLivro(req, res) {
              livro.sinopse, livro.numero_paginas, livro.capa_url, id]
         );
 
-        if (dados.autores) {
-            await ligacao.execute(
-                'DELETE FROM livro_autor WHERE id_livro = ?', [id]
-            );
-
-            for (const autor of new Set(dados.autores)) {
-                await ligacao.execute(
-                    'INSERT INTO livro_autor VALUES (?, ?)', [id, autor]
-                );
-            }
-        }
-
-        if (dados.generos) {
-            await ligacao.execute(
-                'DELETE FROM livro_genero WHERE id_livro = ?', [id]
-            );
-
-            for (const genero of new Set(dados.generos)) {
-                await ligacao.execute(
-                    'INSERT INTO livro_genero VALUES (?, ?)', [id, genero]
-                );
-            }
-        }
+        await guardarRelacoes(
+            ligacao, id, dados.autores, dados.generos, true
+        );
 
         await ligacao.commit();
 
-        return res.json({ mensagem: 'Livro atualizado com sucesso.' });
+        res.json({ mensagem: 'Livro atualizado com sucesso.' });
 
     } catch (erro) {
-        if (ligacao) await ligacao.rollback();
-        return responderErro(res, erro);
+        ligacao = await reverter(ligacao);
+        responderErro(res, erro);
     } finally {
         if (ligacao) ligacao.release();
+    }
+});
+
+router.delete('/:id', async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+        return res.status(400).json({ mensagem: 'ID inválido.' });
+    }
+
+    try {
+        const [resultado] = await db.execute(
+            'DELETE FROM livro WHERE id_livro = ?', [id]
+        );
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({ mensagem: 'Livro não encontrado.' });
+        }
+
+        res.status(204).end();
+
+    } catch (erro) {
+        if (erro.code === 'ER_ROW_IS_REFERENCED_2') {
+            return res.status(409).json({
+                mensagem: 'Livro associado a uma sessão.'
+            });
+        }
+
+        console.error(erro);
+        res.status(500).json({ mensagem: 'Erro ao apagar livro.' });
+    }
+});
+
+async function guardarRelacoes(ligacao, id, autores, generos, editar = false) {
+    if (autores) {
+        if (editar) {
+            await ligacao.execute(
+                'DELETE FROM livro_autor WHERE id_livro = ?', [id]
+            );
+        }
+
+        for (const autor of new Set(autores)) {
+            await ligacao.execute(
+                'INSERT INTO livro_autor (id_livro, id_autor) VALUES (?, ?)',
+                [id, autor]
+            );
+        }
+    }
+
+    if (generos) {
+        if (editar) {
+            await ligacao.execute(
+                'DELETE FROM livro_genero WHERE id_livro = ?', [id]
+            );
+        }
+
+        for (const genero of new Set(generos)) {
+            await ligacao.execute(
+                'INSERT INTO livro_genero (id_livro, id_genero) VALUES (?, ?)',
+                [id, genero]
+            );
+        }
+    }
+}
+
+async function reverter(ligacao) {
+    if (!ligacao) return null;
+
+    try {
+        await ligacao.rollback();
+        return ligacao;
+    } catch {
+        ligacao.destroy();
+        return null;
     }
 }
 
@@ -208,9 +286,10 @@ function responderErro(res, erro) {
     }
 
     console.error(erro);
-    return res.status(500).json({
+
+    res.status(500).json({
         mensagem: 'Não foi possível guardar o livro.'
     });
 }
 
-module.exports = { criarLivro, editarLivro };
+module.exports = router;
