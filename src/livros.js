@@ -1,215 +1,216 @@
 const db = require('./db');
 
-const camposLivro = [
-  'titulo', 'isbn', 'ano_publicacao', 'sinopse', 'numero_paginas', 'capa_url',
-];
-const relacoes = [
-  { campo: 'autores', tabela: 'livro_autor', coluna: 'id_autor' },
-  { campo: 'generos', tabela: 'livro_genero', coluna: 'id_genero' },
-];
-const camposAceites = [...camposLivro, 'autores', 'generos'];
-
-function idValido(id) {
-  return Number.isInteger(id) && id >= 1 && id <= 4294967295;
+function validarIds(ids) {
+    return Array.isArray(ids) && ids.length > 0 &&
+        ids.every(id => Number.isSafeInteger(id) && id > 0);
 }
 
-function isbn13Valido(valor) {
-  if (typeof valor !== 'string') return null;
+function validarLivro(dados) {
+    if (typeof dados.titulo !== 'string' ||
+        !dados.titulo.trim() || dados.titulo.length > 255) {
+        return 'Título inválido.';
+    }
 
-  const isbn = valor.replace(/[\s-]/g, '').toUpperCase();
-  let base = isbn.slice(0, 12);
+    if (typeof dados.isbn !== 'string' ||
+        !/^97[89]\d{10}$/.test(dados.isbn)) {
+        return 'ISBN inválido.';
+    }
 
-  if (/^\d{9}[\dX]$/.test(isbn)) {
-    const soma = [...isbn].reduce((total, digito, i) => {
-      return total + (digito === 'X' ? 10 : Number(digito)) * (10 - i);
-    }, 0);
+    if (dados.ano_publicacao != null &&
+        (!Number.isInteger(dados.ano_publicacao) ||
+         dados.ano_publicacao < 1 || dados.ano_publicacao > 65535)) {
+        return 'Ano de publicação inválido.';
+    }
 
-    if (soma % 11 !== 0) return null;
-    base = '978' + isbn.slice(0, 9);
-  } else if (!/^97[89]\d{10}$/.test(isbn)) {
-    return null;
-  }
+    if (dados.numero_paginas != null &&
+        (!Number.isInteger(dados.numero_paginas) ||
+         dados.numero_paginas < 1 || dados.numero_paginas > 65535)) {
+        return 'Número de páginas inválido.';
+    }
 
-  const soma = [...base].reduce((total, digito, i) => {
-    return total + Number(digito) * (i % 2 === 0 ? 1 : 3);
-  }, 0);
-  const digitoFinal = (10 - soma % 10) % 10;
-  const isbn13 = base + String(digitoFinal);
-  return isbn.length === 10 || isbn === isbn13 ? isbn13 : null;
+    if (dados.sinopse != null &&
+        (typeof dados.sinopse !== 'string' ||
+         Buffer.byteLength(dados.sinopse) > 65535)) {
+        return 'Sinopse inválida.';
+    }
+
+    if (dados.capa_url != null &&
+        (typeof dados.capa_url !== 'string' ||
+         dados.capa_url.length > 2048 ||
+         !URL.canParse(dados.capa_url) ||
+         !['http:', 'https:'].includes(new URL(dados.capa_url).protocol))) {
+        return 'URL da capa inválido.';
+    }
 }
 
-function validarLivro(dados, criar) {
-  if (!dados || typeof dados !== 'object' || Array.isArray(dados)) {
-    return 'Envia os dados do livro num objeto JSON.';
-  }
+async function criarLivro(req, res) {
+    const {
+        titulo, isbn, autores, generos,
+        ano_publicacao = null,
+        sinopse = null,
+        numero_paginas = null,
+        capa_url = null
+    } = req.body ?? {};
 
-  const campos = Object.keys(dados);
-  if (!campos.length) return 'Envia pelo menos um campo do livro.';
+    const erro = validarLivro(req.body ?? {});
 
-  const desconhecido = campos.find((campo) => !camposAceites.includes(campo));
-  if (desconhecido) return 'Campo desconhecido: ' + desconhecido + '.';
-
-  if (criar && ['titulo', 'isbn', 'autores', 'generos'].some((campo) => !campos.includes(campo))) {
-    return 'Indica o título, o ISBN, os autores e os géneros.';
-  }
-
-  if (campos.includes('titulo')) {
-    if (typeof dados.titulo !== 'string' || !dados.titulo.trim() ||
-        [...dados.titulo.trim()].length > 255) {
-      return 'Indica um título com até 255 caracteres.';
+    if (erro) {
+        return res.status(400).json({ mensagem: erro });
     }
-    dados.titulo = dados.titulo.trim();
-  }
 
-  if (campos.includes('isbn')) {
-    dados.isbn = isbn13Valido(dados.isbn);
-    if (!dados.isbn) return 'Indica um ISBN-10 ou ISBN-13 válido.';
-  }
-
-  for (const campo of ['ano_publicacao', 'numero_paginas']) {
-    const valor = dados[campo];
-    if (valor != null && (!Number.isInteger(valor) || valor < 1 || valor > 65535)) {
-      return campo + ' deve ser um inteiro entre 1 e 65535 ou null.';
+    if (!validarIds(autores) || !validarIds(generos)) {
+        return res.status(400).json({
+            mensagem: 'Indica autores e géneros válidos.'
+        });
     }
-  }
 
-  if (dados.sinopse != null &&
-      (typeof dados.sinopse !== 'string' || Buffer.byteLength(dados.sinopse, 'utf8') > 65535)) {
-    return 'A sinopse deve ser texto com até 65535 bytes ou null.';
-  }
+    let ligacao;
 
-  if (dados.capa_url != null) {
-    const capa = typeof dados.capa_url === 'string' && URL.canParse(dados.capa_url)
-      ? new URL(dados.capa_url)
-      : null;
+    try {
+        ligacao = await db.getConnection();
+        await ligacao.beginTransaction();
 
-    if (!capa || !['http:', 'https:'].includes(capa.protocol) || dados.capa_url.length > 2048) {
-      return 'Usa um URL HTTP ou HTTPS com até 2048 caracteres para a capa.';
-    }
-  }
-
-  for (const { campo } of relacoes) {
-    if (!campos.includes(campo)) continue;
-
-    const ids = dados[campo];
-    if (!Array.isArray(ids) || !ids.length || !ids.every(idValido)) {
-      return 'Indica pelo menos um ID válido em ' + campo + '.';
-    }
-    dados[campo] = [...new Set(ids)];
-  }
-
-  return null;
-}
-
-async function guardarLivro(req, res, criar) {
-  let id = criar ? null : Number(req.params.id);
-  if (!criar && !idValido(id)) {
-    return res.status(400).json({ mensagem: 'ID inválido.' });
-  }
-
-  const dados = req.body;
-  const mensagem = validarLivro(dados, criar);
-  if (mensagem) return res.status(400).json({ mensagem });
-
-  let ligacao;
-
-  try {
-    ligacao = await db.getConnection();
-    // O livro e as ligações aos autores e géneros são guardados em conjunto.
-    await ligacao.beginTransaction();
-
-    if (criar) {
-      const [resultado] = await ligacao.execute(
-        'INSERT INTO livro (titulo, isbn, ano_publicacao, sinopse, numero_paginas, capa_url) ' +
-        'VALUES (?, ?, ?, ?, ?, ?)',
-        camposLivro.map((campo) => dados[campo] ?? null)
-      );
-      id = resultado.insertId;
-    } else {
-      const [livros] = await ligacao.execute(
-        'SELECT id_livro FROM livro WHERE id_livro = ? FOR UPDATE', [id]
-      );
-
-      if (!livros.length) {
-        await ligacao.rollback();
-        return res.status(404).json({ mensagem: 'Livro não encontrado.' });
-      }
-
-      const alterados = camposLivro.filter((campo) => Object.hasOwn(dados, campo));
-      if (alterados.length) {
-        const colunas = alterados.map((campo) => campo + ' = ?').join(', ');
-        await ligacao.execute(
-          'UPDATE livro SET ' + colunas + ' WHERE id_livro = ?',
-          [...alterados.map((campo) => dados[campo]), id]
+        const [resultado] = await ligacao.execute(
+            `INSERT INTO livro
+            (titulo, isbn, ano_publicacao, sinopse, numero_paginas, capa_url)
+            VALUES (?, ?, ?, ?, ?, ?)`,
+            [titulo.trim(), isbn, ano_publicacao,
+             sinopse, numero_paginas, capa_url]
         );
-      }
+
+        const id = resultado.insertId;
+
+        for (const autor of new Set(autores)) {
+            await ligacao.execute(
+                'INSERT INTO livro_autor VALUES (?, ?)', [id, autor]
+            );
+        }
+
+        for (const genero of new Set(generos)) {
+            await ligacao.execute(
+                'INSERT INTO livro_genero VALUES (?, ?)', [id, genero]
+            );
+        }
+
+        await ligacao.commit();
+
+        return res.location('/api/livros/' + id)
+            .status(201).json({ id_livro: id });
+
+    } catch (erro) {
+        if (ligacao) await ligacao.rollback();
+        return responderErro(res, erro);
+    } finally {
+        if (ligacao) ligacao.release();
+    }
+}
+
+async function editarLivro(req, res) {
+    const id = Number(req.params.id);
+    const dados = req.body;
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+        return res.status(400).json({ mensagem: 'ID inválido.' });
     }
 
-    for (const { campo, tabela, coluna } of relacoes) {
-      if (!Object.hasOwn(dados, campo)) continue;
+    if (!dados || typeof dados !== 'object' ||
+        Array.isArray(dados) || !Object.keys(dados).length) {
+        return res.status(400).json({ mensagem: 'Dados inválidos.' });
+    }
 
-      if (!criar) {
-        await ligacao.execute('DELETE FROM ' + tabela + ' WHERE id_livro = ?', [id]);
-      }
-      for (const idAssociado of dados[campo]) {
-        await ligacao.execute(
-          'INSERT INTO ' + tabela + ' (id_livro, ' + coluna + ') VALUES (?, ?)',
-          [id, idAssociado]
+    if (dados.autores !== undefined && !validarIds(dados.autores) ||
+        dados.generos !== undefined && !validarIds(dados.generos)) {
+        return res.status(400).json({
+            mensagem: 'Autores ou géneros inválidos.'
+        });
+    }
+
+    let ligacao;
+
+    try {
+        ligacao = await db.getConnection();
+        await ligacao.beginTransaction();
+
+        const [livros] = await ligacao.execute(
+            'SELECT * FROM livro WHERE id_livro = ? FOR UPDATE', [id]
         );
-      }
-    }
 
-    if (criar) {
-      await ligacao.commit();
-      return res.location('/api/livros/' + id).status(201).json({ id_livro: id });
-    }
+        if (livros.length === 0) {
+            await ligacao.rollback();
+            return res.status(404).json({
+                mensagem: 'Livro não encontrado.'
+            });
+        }
 
-    const [[livro]] = await ligacao.execute(
-      'SELECT id_livro, titulo, isbn, ano_publicacao, sinopse, numero_paginas, capa_url ' +
-      'FROM livro WHERE id_livro = ?',
-      [id]
-    );
-    for (const { campo, tabela, coluna } of relacoes) {
-      const [registos] = await ligacao.execute(
-        'SELECT ' + coluna + ' FROM ' + tabela + ' WHERE id_livro = ? ORDER BY ' + coluna,
-        [id]
-      );
-      livro[campo] = registos.map((registo) => registo[coluna]);
-    }
+        const livro = { ...livros[0], ...dados };
+        const erro = validarLivro(livro);
 
-    await ligacao.commit();
-    return res.json(livro);
-  } catch (erro) {
-    if (ligacao) {
-      try {
-        await ligacao.rollback();
-      } catch {
-        ligacao.destroy();
-        ligacao = undefined;
-      }
-    }
+        if (erro) {
+            await ligacao.rollback();
+            return res.status(400).json({ mensagem: erro });
+        }
 
+        await ligacao.execute(
+            `UPDATE livro SET titulo = ?, isbn = ?, ano_publicacao = ?,
+            sinopse = ?, numero_paginas = ?, capa_url = ?
+            WHERE id_livro = ?`,
+            [livro.titulo.trim(), livro.isbn, livro.ano_publicacao,
+             livro.sinopse, livro.numero_paginas, livro.capa_url, id]
+        );
+
+        if (dados.autores) {
+            await ligacao.execute(
+                'DELETE FROM livro_autor WHERE id_livro = ?', [id]
+            );
+
+            for (const autor of new Set(dados.autores)) {
+                await ligacao.execute(
+                    'INSERT INTO livro_autor VALUES (?, ?)', [id, autor]
+                );
+            }
+        }
+
+        if (dados.generos) {
+            await ligacao.execute(
+                'DELETE FROM livro_genero WHERE id_livro = ?', [id]
+            );
+
+            for (const genero of new Set(dados.generos)) {
+                await ligacao.execute(
+                    'INSERT INTO livro_genero VALUES (?, ?)', [id, genero]
+                );
+            }
+        }
+
+        await ligacao.commit();
+
+        return res.json({ mensagem: 'Livro atualizado com sucesso.' });
+
+    } catch (erro) {
+        if (ligacao) await ligacao.rollback();
+        return responderErro(res, erro);
+    } finally {
+        if (ligacao) ligacao.release();
+    }
+}
+
+function responderErro(res, erro) {
     if (erro.code === 'ER_DUP_ENTRY') {
-      return res.status(409).json({ mensagem: 'Já existe um livro com esse ISBN.' });
+        return res.status(409).json({
+            mensagem: 'Já existe um livro com esse ISBN.'
+        });
     }
+
     if (erro.code === 'ER_NO_REFERENCED_ROW_2') {
-      return res.status(400).json({ mensagem: 'Um dos autores ou géneros escolhidos não existe.' });
+        return res.status(400).json({
+            mensagem: 'Autor ou género inexistente.'
+        });
     }
 
-    const acao = criar ? 'criar' : 'editar';
-    console.error('Erro ao ' + acao + ' livro:', erro.message);
-    return res.status(500).json({ mensagem: 'Não foi possível ' + acao + ' o livro.' });
-  } finally {
-    ligacao?.release();
-  }
-}
-
-function criarLivro(req, res) {
-  return guardarLivro(req, res, true);
-}
-
-function editarLivro(req, res) {
-  return guardarLivro(req, res, false);
+    console.error(erro);
+    return res.status(500).json({
+        mensagem: 'Não foi possível guardar o livro.'
+    });
 }
 
 module.exports = { criarLivro, editarLivro };
