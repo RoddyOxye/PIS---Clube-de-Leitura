@@ -42,7 +42,7 @@ function validarLivro(dados) {
     }
 }
 
-router.get('/', autenticar, administrador, async (req, res) => {
+router.get('/', autenticar, async (req, res) => {
     try {
         const [livros] = await db.execute(
             'SELECT id_livro, titulo, isbn, ano_publicacao, capa_url FROM livro ORDER BY titulo'
@@ -55,7 +55,7 @@ router.get('/', autenticar, administrador, async (req, res) => {
     }
 });
 
-router.get('/:id', autenticar, administrador, async (req, res) => {
+router.get('/:id', autenticar, async (req, res) => {
     const id = Number(req.params.id);
 
     if (!Number.isSafeInteger(id) || id < 1) {

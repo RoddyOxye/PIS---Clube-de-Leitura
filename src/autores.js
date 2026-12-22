@@ -4,7 +4,7 @@ const db = require('./db');
 const autenticar = require('./middleware/autenticacao');
 const administrador = require('./middleware/autorizacao');
 
-router.get('/', autenticar, administrador, async (req, res) => {
+router.get('/', autenticar, async (req, res) => {
     try{
         const [autores] = await db.execute(
             'SELECT id_autor, nome FROM autor ORDER BY nome'

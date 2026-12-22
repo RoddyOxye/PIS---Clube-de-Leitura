@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const db = require('./db');
+const db = require('../db');
 
 async function autenticar(req, res, next){
     const authorization = req.headers.authorization;
