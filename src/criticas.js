@@ -3,7 +3,7 @@ const router = express.Router();
 const db = require('./db');
 const autenticar = require('./middleware/autenticacao');
 
-function idValida(id) {
+function idValido(id) {
     return Number.isInteger(id) && id > 0 && id <= 4294967295;
 }
 
