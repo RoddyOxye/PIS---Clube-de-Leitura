@@ -4,6 +4,12 @@ const db = require('./db');
 const autenticar = require('./middleware/autenticacao');
 const administrador = require('./middleware/autorizacao');
 
+function validarCampos(dados) {
+    const campos = [ 'titulo', 'isbn', 'ano_publicacao', 'sinopse', 'numero_paginas', 'capa_url', 'autores', 'generos' ];
+
+    return dados && typeof dados === 'object' && !Array.isArray(dados) && Object.keys(dados).length > 0 && Object.keys(dados).every(campo => campos.includes(campo));
+}
+
 function validarIds(ids) {
     return Array.isArray(ids) && ids.length > 0 &&
         ids.every(id => Number.isSafeInteger(id) && id > 0);
@@ -79,6 +85,10 @@ router.get('/:id', autenticar, async (req, res) => {
 });
 
 router.post('/', autenticar, administrador, async (req, res) => {
+    if(!validarCampos(req.body)) {
+        return res.status(400).json({ mensagem: 'Campos inválidos.' });
+    }
+
     const {
         titulo, isbn, autores, generos,
         ano_publicacao = null,
@@ -136,11 +146,10 @@ router.patch('/:id', autenticar, administrador, async (req, res) => {
         return res.status(400).json({ mensagem: 'ID inválido.' });
     }
 
-    if (!dados || typeof dados !== 'object' ||
-        Array.isArray(dados) || !Object.keys(dados).length) {
-        return res.status(400).json({ mensagem: 'Dados inválidos.' });
+    if(!validarCampos(dados)) {
+        return res.status(400).json({ mensagem: 'Campos inválidos.' });
     }
-
+    
     if ((dados.autores !== undefined && !validarIds(dados.autores)) ||
         (dados.generos !== undefined && !validarIds(dados.generos))) {
         return res.status(400).json({
