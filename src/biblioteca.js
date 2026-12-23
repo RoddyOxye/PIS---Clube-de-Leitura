@@ -12,7 +12,7 @@ function idValido(id) {
 }
 
 router.get('/', autenticar, async (req, res) => {
-    const idUtilizador = req.idUtilizador.id_utilizador;
+    const idUtilizador = req.utilizador.id_utilizador;
     const estado = req.query.estado ?? null;
 
     if(estado !== null && !estadoValido(estado)) {
@@ -21,7 +21,7 @@ router.get('/', autenticar, async (req, res) => {
 
     try{
         const [livros] = await db.execute(
-            'SELECT l.*, b.estado FROM estado_leitura e JOIN livro l ON b.id_livro = l.id_livro WHERE b.id_utilizador = ? AND ( ? IS NULL OR b.estado = ?) ORDER BY l.titulo', [idUtilizador, estado, estado]
+            'SELECT l.*, e.estado FROM estado_leitura e JOIN livro l ON e.id_livro = l.id_livro WHERE e.id_utilizador = ? AND ( ? IS NULL OR e.estado = ?) ORDER BY l.titulo', [idUtilizador, estado, estado]
         );
         res.json(livros);
     } catch(erro) {
@@ -31,7 +31,7 @@ router.get('/', autenticar, async (req, res) => {
 });
 
 router.post('/', autenticar, async (req, res) => {
-    const idUtilizador = req.idUtilizador.id_utilizador;
+    const idUtilizador = req.utilizador.id_utilizador;
     const { id_livro, estado } = req.body ?? {};
 
     if(!idValido(id_livro) || !estadoValido(estado)) {
@@ -58,7 +58,7 @@ router.post('/', autenticar, async (req, res) => {
 
 router.patch('/:id', autenticar, async (req, res) => {
     const idLivro = Number(req.params.id);
-    const idUtilizador = req.idUtilizador.id_utilizador;
+    const idUtilizador = req.utilizador.id_utilizador;
     const { estado } = req.body ?? {};
 
     if(!idValido(idLivro) || !estadoValido(estado)) {
@@ -82,7 +82,7 @@ router.patch('/:id', autenticar, async (req, res) => {
 
 router.delete('/:id', autenticar, async (req, res) => {
     const idLivro = Number(req.params.id);
-    const idUtilizador = req.idUtilizador.id_utilizador;
+    const idUtilizador = req.utilizador.id_utilizador;
 
     if(!idValido(idLivro)) {
         return res.status(400).json({ mensagem: 'ID inválido.' });
