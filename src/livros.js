@@ -51,7 +51,7 @@ function validarLivro(dados) {
 router.get('/', autenticar, async (req, res) => {
     try {
         const [livros] = await db.execute(
-            'SELECT id_livro, titulo, isbn, ano_publicacao, capa_url FROM livro ORDER BY titulo'
+            'SELECT l.id_livro, l.titulo, l.isbn, l.ano_publicacao, l.capa_url, ROUND(c.classificacao_media, 2) AS classificacao_media, c.total_criticas FROM livro l JOIN classificacao_livro c ON l.id_livro = c.id_livro ORDER BY l.titulo'
         );
 
         res.json(livros);
@@ -70,7 +70,8 @@ router.get('/:id', autenticar, async (req, res) => {
 
     try {
         const [livros] = await db.execute(
-            'SELECT * FROM livro WHERE id_livro = ?', [id]
+             'SELECT l.*, ROUND(c.classificacao_media, 2) AS classificacao_media, c.total_criticas FROM livro l JOIN classificacao_livro c ON l.id_livro = c.id_livro WHERE l.id_livro = ?',
+    [id]
         );
 
         if (livros.length === 0) {
