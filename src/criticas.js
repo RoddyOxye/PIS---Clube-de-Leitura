@@ -12,7 +12,7 @@ function classificacaoValida(classificacao) {
 }
 
 function textoValido(texto) {
-    return typeof texto === 'string' && texto.trim().length > 0 && buffer.byteLength(texto) <= 65535;
+    return typeof texto === 'string' && texto.trim().length > 0 && Buffer.byteLength(texto) <= 65535;
 }
 
 router.get('/', autenticar, async (req, res) => {
@@ -34,14 +34,14 @@ router.get('/', autenticar, async (req, res) => {
 });
 
 router.post('/', autenticar, async (req, res) => {
-    const { id_livro, classigicacao, texto } = req.body ?? {};
+    const { id_livro, classificacao, texto } = req.body ?? {};
     const id_utilizador = req.utilizador.id_utilizador;
 
     if(!idValido(id_livro)){
         return res.status(400).json({ mensagem: 'ID do livro inválido.' });
     }
 
-    if(!classificacaoValida(classigicacao)){
+    if(!classificacaoValida(classificacao)){
         return res.status(400).json({ mensagem: 'Classificação inválida.' });
     }
 
@@ -51,7 +51,7 @@ router.post('/', autenticar, async (req, res) => {
 
     try{
         const [resultado] = await db.execute(
-            'INSERT INTO critica (id_livro, id_utilizador, classificacao, texto) VALUES (?, ?, ?, ?)', [id_livro, id_utilizador, classigicacao, texto.trim()]
+            'INSERT INTO critica (id_livro, id_utilizador, classificacao, texto) VALUES (?, ?, ?, ?)', [id_livro, id_utilizador, classificacao, texto.trim()]
         );
         res.status(201).json({ id_critica: resultado.insertId, mensagem: 'Crítica registada com sucesso.' });
     } catch(erro) {
