@@ -108,7 +108,7 @@ router.delete('/:id', async (req, res) => {
         if(resultado.affectedRows === 0) {
             return res.status(404).json({ mensagem: 'Lista não encontrada.' });
         }
-        res.json({ mensagem: 'Lista eliminada com sucesso.' });
+        res.status(204).end();
     } catch(erro) {
         console.error(erro);
         res.status(500).json({ mensagem: 'Erro ao eliminar Lista.' });
