@@ -215,7 +215,7 @@ router.get('/:id/membros', async (req, res) => {
         }
 
         const [membros] = await db.execute(
-            'SELECT m.id_membro, u.id_utilizador, u.nome FROM membro_clube m JOIN utilizador u ON m.id_utilizador = u.id_utilizador WHERE m.id_clube = ?ORDER BY u.nome',
+            'SELECT m.id_membro, u.id_utilizador, u.nome FROM membro_clube m JOIN utilizador u ON m.id_utilizador = u.id_utilizador WHERE m.id_clube = ? ORDER BY u.nome',
             [idClube]
         );
 
