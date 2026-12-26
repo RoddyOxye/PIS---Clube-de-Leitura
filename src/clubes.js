@@ -195,4 +195,118 @@ router.delete('/:id', async (req, res) => {
     }
 });
 
+router.get('/:id/membros', async (req, res) => {
+    const idClube = Number(req.params.id);
+
+    if (!idValido(idClube)) {
+        return res.status(400).json({ mensagem: 'ID inválido.' });
+    }
+
+    try {
+        const [clubes] = await db.execute(
+            'SELECT id_clube FROM clube WHERE id_clube = ?',
+            [idClube]
+        );
+
+        if (clubes.length === 0) {
+            return res.status(404).json({
+                mensagem: 'Clube não encontrado.'
+            });
+        }
+
+        const [membros] = await db.execute(
+            'SELECT m.id_membro, u.id_utilizador, u.nome FROM membro_clube m JOIN utilizador u ON m.id_utilizador = u.id_utilizador WHERE m.id_clube = ?ORDER BY u.nome',
+            [idClube]
+        );
+
+        res.json(membros);
+
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ mensagem: 'Erro ao consultar membros.' });
+    }
+});
+
+router.post('/:id/membros', async (req, res) => {
+    const idClube = Number(req.params.id);
+    const idUtilizador = req.utilizador.id_utilizador;
+
+    if (!idValido(idClube)) {
+        return res.status(400).json({ mensagem: 'ID inválido.' });
+    }
+
+    try {
+        await db.execute(
+            'INSERT INTO membro_clube (id_clube, id_utilizador) VALUES (?, ?)',
+            [idClube, idUtilizador]
+        );
+
+        res.status(201).json({
+            mensagem: 'Aderiste ao clube com sucesso.'
+        });
+
+    } catch (erro) {
+        if (erro.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({
+                mensagem: 'Já és membro deste clube.'
+            });
+        }
+
+        if (erro.code === 'ER_NO_REFERENCED_ROW_2') {
+            return res.status(404).json({
+                mensagem: 'Clube ou utilizador inexistente.'
+            });
+        }
+
+        console.error(erro);
+        res.status(500).json({ mensagem: 'Erro ao aderir ao clube.' });
+    }
+});
+
+router.delete('/:id/membros', async (req, res) => {
+    const idClube = Number(req.params.id);
+    const idUtilizador = req.utilizador.id_utilizador;
+
+    if (!idValido(idClube)) {
+        return res.status(400).json({ mensagem: 'ID inválido.' });
+    }
+
+    try {
+        const [clubes] = await db.execute(
+            'SELECT id_criador FROM clube WHERE id_clube = ?',
+            [idClube]
+        );
+
+        if (clubes.length === 0) {
+            return res.status(404).json({
+                mensagem: 'Clube não encontrado.'
+            });
+        }
+
+        if (clubes[0].id_criador === idUtilizador) {
+            return res.status(409).json({
+                mensagem: 'O criador não pode sair do clube.'
+            });
+        }
+
+        const [resultado] = await db.execute(
+            `DELETE FROM membro_clube
+             WHERE id_clube = ? AND id_utilizador = ?`,
+            [idClube, idUtilizador]
+        );
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({
+                mensagem: 'Não és membro deste clube.'
+            });
+        }
+
+        res.status(204).end();
+
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ mensagem: 'Erro ao sair do clube.' });
+    }
+});
+
 module.exports = router;
