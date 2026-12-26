@@ -37,6 +37,36 @@ app.use('/api/sessoes', sessoes);
 app.use('/api/clubes', clubes);
 app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swaggerDocument));
 
+app.use('/api', (req, res) => {
+    res.status(404).json({
+        mensagem: 'Rota não encontrada.'
+    });
+});
+
+app.use((erro, req, res, next) => {
+    if (res.headersSent) {
+        return next(erro);
+    }
+
+    if (erro.type === 'entity.parse.failed') {
+        return res.status(400).json({
+            mensagem: 'JSON inválido.'
+        });
+    }
+
+    if (erro.type === 'entity.too.large') {
+        return res.status(413).json({
+            mensagem: 'Pedido demasiado grande.'
+        });
+    }
+
+    console.error(erro);
+
+    res.status(500).json({
+        mensagem: 'Erro interno do servidor.'
+    });
+});
+
 server.listen(porta, host, () => {
     console.log(`Servidor disponível em http://${host}:${porta}`);
 });

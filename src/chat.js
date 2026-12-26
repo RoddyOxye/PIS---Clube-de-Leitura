@@ -35,6 +35,13 @@ function iniciarChat(server) {
         socket.on('historico', async (idClube, responder) => {
             if (typeof responder !== 'function') return;
 
+            if (!Number.isSafeInteger(idClube) || idClube < 1 ||
+                idClube > 4294967295) {
+                return responder({
+                    erro: 'ID do clube inválido.'
+                });
+            }
+
             try {
                 const [membros] = await db.execute(
                     `SELECT id_membro FROM membro_clube
@@ -49,8 +56,8 @@ function iniciarChat(server) {
                 }
 
                 const [mensagens] = await db.execute(
-                    `SELECT msg.id_mensagem, m.id_clube, u.nome,
-                            msg.texto, msg.data_hora
+                    `SELECT msg.id_mensagem, m.id_clube, m.id_utilizador,
+                            u.nome, msg.texto, msg.data_hora
                      FROM mensagem msg
                      JOIN membro_clube m ON msg.id_membro = m.id_membro
                      JOIN utilizador u ON m.id_utilizador = u.id_utilizador
@@ -64,7 +71,9 @@ function iniciarChat(server) {
 
             } catch (erro) {
                 console.error(erro);
-                responder({ erro: 'Erro ao consultar mensagens.' });
+                responder({
+                    erro: 'Erro ao consultar mensagens.'
+                });
             }
         });
 
@@ -76,8 +85,16 @@ function iniciarChat(server) {
                 ? dados.texto.trim() : '';
 
             if (!Number.isSafeInteger(idClube) || idClube < 1 ||
-                !texto || texto.length > 2000) {
-                return responder({ erro: 'Mensagem inválida.' });
+                idClube > 4294967295) {
+                return responder({
+                    erro: 'ID do clube inválido.'
+                });
+            }
+
+            if (!texto || texto.length > 2000) {
+                return responder({
+                    erro: 'Mensagem inválida.'
+                });
             }
 
             try {
@@ -96,8 +113,8 @@ function iniciarChat(server) {
                 }
 
                 const [mensagens] = await db.execute(
-                    `SELECT msg.id_mensagem, m.id_clube, u.nome,
-                            msg.texto, msg.data_hora
+                    `SELECT msg.id_mensagem, m.id_clube, m.id_utilizador,
+                            u.nome, msg.texto, msg.data_hora
                      FROM mensagem msg
                      JOIN membro_clube m ON msg.id_membro = m.id_membro
                      JOIN utilizador u ON m.id_utilizador = u.id_utilizador
@@ -106,7 +123,9 @@ function iniciarChat(server) {
                 );
 
                 if (mensagens.length === 0) {
-                    return responder({ erro: 'Mensagem indisponível.' });
+                    return responder({
+                        erro: 'Mensagem indisponível.'
+                    });
                 }
 
                 const [membros] = await db.execute(
@@ -120,11 +139,15 @@ function iniciarChat(server) {
                         .emit('novaMensagem', mensagens[0]);
                 }
 
-                responder({ mensagem: 'Mensagem enviada.' });
+                responder({
+                    mensagem: 'Mensagem enviada.'
+                });
 
             } catch (erro) {
                 console.error(erro);
-                responder({ erro: 'Erro ao enviar mensagem.' });
+                responder({
+                    erro: 'Erro ao enviar mensagem.'
+                });
             }
         });
 

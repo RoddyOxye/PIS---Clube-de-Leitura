@@ -51,6 +51,13 @@ function validarLivro(dados) {
 router.get('/', autenticar, async (req, res) => {
     const { pesquisa, genero, autor } = req.query;
 
+    if (pesquisa !== undefined &&
+    (typeof pesquisa !== 'string' || pesquisa.length > 255)) {
+        return res.status(400).json({
+            mensagem: 'Pesquisa inválida.'
+        });
+    }
+
     let sql = `
         SELECT l.id_livro, l.titulo, l.isbn,
                l.ano_publicacao, l.capa_url,
