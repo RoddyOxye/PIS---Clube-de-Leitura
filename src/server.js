@@ -10,7 +10,11 @@ const biblioteca = require('./biblioteca');
 const listas = require('./listas');
 const clubes = require('./clubes');
 const sessoes = require('./sessoes');
+const iniciarChat = require('./chat');
+const http = require('http');
 const app = express();
+const server = http.createServer(app);
+iniciarChat(server);
 const porta = 3000;
 const host = '127.0.0.1';
 
@@ -33,6 +37,6 @@ app.use('/api/sessoes', sessoes);
 app.use('/api/clubes', clubes);
 app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swaggerDocument));
 
-app.listen(porta, host, () => {
-    console.log(`Servidor disponível em http://${host}:${porta}`);
+server.listen(porta, host, () => {
+    console.log('Servidor disponível em http://${host}:${porta}');
 });
