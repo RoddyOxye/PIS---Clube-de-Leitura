@@ -74,7 +74,7 @@ router.get('/', autenticar, async (req, res) => {
         sql += `
             AND (
                 l.titulo LIKE ?
-                OR l.isbn LIKE ?
+                OR CONVERT(l.isbn USING utf8mb4) LIKE ?
                 OR EXISTS (
                     SELECT 1
                     FROM livro_autor la
