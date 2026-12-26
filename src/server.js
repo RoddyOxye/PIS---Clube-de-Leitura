@@ -38,5 +38,5 @@ app.use('/api/clubes', clubes);
 app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swaggerDocument));
 
 server.listen(porta, host, () => {
-    console.log('Servidor disponível em http://${host}:${porta}');
+    console.log(`Servidor disponível em http://${host}:${porta}`);
 });

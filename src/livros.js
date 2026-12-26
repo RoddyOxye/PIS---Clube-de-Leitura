@@ -49,15 +49,91 @@ function validarLivro(dados) {
 }
 
 router.get('/', autenticar, async (req, res) => {
+    const { pesquisa, genero, autor } = req.query;
+
+    let sql = `
+        SELECT l.id_livro, l.titulo, l.isbn,
+               l.ano_publicacao, l.capa_url,
+               ROUND(c.classificacao_media, 2) AS classificacao_media,
+               c.total_criticas
+        FROM livro l
+        JOIN classificacao_livro c ON l.id_livro = c.id_livro
+        WHERE 1 = 1
+    `;
+
+    const parametros = [];
+
+    if (pesquisa) {
+        sql += `
+            AND (
+                l.titulo LIKE ?
+                OR l.isbn LIKE ?
+                OR EXISTS (
+                    SELECT 1
+                    FROM livro_autor la
+                    JOIN autor a ON la.id_autor = a.id_autor
+                    WHERE la.id_livro = l.id_livro
+                    AND a.nome LIKE ?
+                )
+            )
+        `;
+
+        const termo = `%${pesquisa}%`;
+        parametros.push(termo, termo, termo);
+    }
+
+    if (genero !== undefined) {
+        const idGenero = Number(genero);
+
+        if (!Number.isSafeInteger(idGenero) || idGenero < 1) {
+            return res.status(400).json({
+                mensagem: 'Género inválido.'
+            });
+        }
+
+        sql += `
+            AND EXISTS (
+                SELECT 1 FROM livro_genero
+                WHERE id_livro = l.id_livro
+                AND id_genero = ?
+            )
+        `;
+
+        parametros.push(idGenero);
+    }
+
+    if (autor !== undefined) {
+        const idAutor = Number(autor);
+
+        if (!Number.isSafeInteger(idAutor) || idAutor < 1) {
+            return res.status(400).json({
+                mensagem: 'Autor inválido.'
+            });
+        }
+
+        sql += `
+            AND EXISTS (
+                SELECT 1 FROM livro_autor
+                WHERE id_livro = l.id_livro
+                AND id_autor = ?
+            )
+        `;
+
+        parametros.push(idAutor);
+    }
+
+    sql += ' ORDER BY l.titulo';
+
     try {
-        const [livros] = await db.execute(
-            'SELECT l.id_livro, l.titulo, l.isbn, l.ano_publicacao, l.capa_url, ROUND(c.classificacao_media, 2) AS classificacao_media, c.total_criticas FROM livro l JOIN classificacao_livro c ON l.id_livro = c.id_livro ORDER BY l.titulo'
-        );
+        const [livros] = await db.execute(sql, parametros);
 
         res.json(livros);
+
     } catch (erro) {
         console.error(erro);
-        res.status(500).json({ mensagem: 'Erro ao consultar livros.' });
+        res.status(500).json({
+            mensagem: 'Erro ao consultar livros.'
+        });
     }
 });
 
