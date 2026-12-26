@@ -217,4 +217,122 @@ router.delete('/:id', async (req, res) => {
     }
 });
 
+router.get('/:id/inscricoes', async (req, res) => {
+    const idSessao = Number(req.params.id);
+    const idUtilizador = req.utilizador.id_utilizador;
+
+    if (!idValido(idSessao)) {
+        return res.status(400).json({ mensagem: 'ID inválido.' });
+    }
+
+    try {
+        const [sessoes] = await db.execute(
+            `SELECT s.id_sessao
+             FROM sessao s
+             JOIN membro_clube m ON s.id_clube = m.id_clube
+             WHERE s.id_sessao = ? AND m.id_utilizador = ?`,
+            [idSessao, idUtilizador]
+        );
+
+        if (sessoes.length === 0) {
+            return res.status(404).json({
+                mensagem: 'Sessão não encontrada ou sem permissão.'
+            });
+        }
+
+        const [participantes] = await db.execute(
+            `SELECT u.id_utilizador, u.nome
+             FROM inscricao_sessao i
+             JOIN membro_clube m ON i.id_membro = m.id_membro
+             JOIN utilizador u ON m.id_utilizador = u.id_utilizador
+             WHERE i.id_sessao = ?
+             ORDER BY u.nome`,
+            [idSessao]
+        );
+
+        res.json(participantes);
+
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({
+            mensagem: 'Erro ao consultar participantes.'
+        });
+    }
+});
+
+router.post('/:id/inscricoes', async (req, res) => {
+    const idSessao = Number(req.params.id);
+    const idUtilizador = req.utilizador.id_utilizador;
+
+    if (!idValido(idSessao)) {
+        return res.status(400).json({ mensagem: 'ID inválido.' });
+    }
+
+    try {
+        const [resultado] = await db.execute(
+            `INSERT INTO inscricao_sessao
+             (id_sessao, id_membro, id_clube)
+             SELECT s.id_sessao, m.id_membro, s.id_clube
+             FROM sessao s
+             JOIN membro_clube m ON s.id_clube = m.id_clube
+             WHERE s.id_sessao = ? AND m.id_utilizador = ?`,
+            [idSessao, idUtilizador]
+        );
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({
+                mensagem: 'Sessão não encontrada ou não és membro do clube.'
+            });
+        }
+
+        res.status(201).json({
+            mensagem: 'Inscrição realizada com sucesso.'
+        });
+
+    } catch (erro) {
+        if (erro.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({
+                mensagem: 'Já estás inscrito nesta sessão.'
+            });
+        }
+
+        console.error(erro);
+        res.status(500).json({
+            mensagem: 'Erro ao realizar inscrição.'
+        });
+    }
+});
+
+router.delete('/:id/inscricoes', async (req, res) => {
+    const idSessao = Number(req.params.id);
+    const idUtilizador = req.utilizador.id_utilizador;
+
+    if (!idValido(idSessao)) {
+        return res.status(400).json({ mensagem: 'ID inválido.' });
+    }
+
+    try {
+        const [resultado] = await db.execute(
+            `DELETE i FROM inscricao_sessao i
+             JOIN membro_clube m ON i.id_membro = m.id_membro
+             WHERE i.id_sessao = ? AND m.id_utilizador = ?`,
+            [idSessao, idUtilizador]
+        );
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({
+                mensagem: 'Inscrição não encontrada.'
+            });
+        }
+
+        res.status(204).end();
+
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({
+            mensagem: 'Erro ao cancelar inscrição.'
+        });
+    }
+});
+
 module.exports = router;
