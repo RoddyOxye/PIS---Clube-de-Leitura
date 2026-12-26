@@ -141,23 +141,55 @@ router.get('/:id', autenticar, async (req, res) => {
     const id = Number(req.params.id);
 
     if (!Number.isSafeInteger(id) || id < 1) {
-        return res.status(400).json({ mensagem: 'ID inválido.' });
+        return res.status(400).json({
+            mensagem: 'ID inválido.'
+        });
     }
 
     try {
         const [livros] = await db.execute(
-             'SELECT l.*, ROUND(c.classificacao_media, 2) AS classificacao_media, c.total_criticas FROM livro l JOIN classificacao_livro c ON l.id_livro = c.id_livro WHERE l.id_livro = ?',
-    [id]
+            `SELECT l.*, 
+                    ROUND(c.classificacao_media, 2) AS classificacao_media,
+                    c.total_criticas
+             FROM livro l
+             JOIN classificacao_livro c ON l.id_livro = c.id_livro
+             WHERE l.id_livro = ?`,
+            [id]
         );
 
         if (livros.length === 0) {
-            return res.status(404).json({ mensagem: 'Livro não encontrado.' });
+            return res.status(404).json({
+                mensagem: 'Livro não encontrado.'
+            });
         }
 
-        res.json(livros[0]);
+        const [autores] = await db.execute(
+            `SELECT a.id_autor, a.nome
+             FROM autor a
+             JOIN livro_autor la ON a.id_autor = la.id_autor
+             WHERE la.id_livro = ?`,
+            [id]
+        );
+
+        const [generos] = await db.execute(
+            `SELECT g.id_genero, g.nome
+             FROM genero g
+             JOIN livro_genero lg ON g.id_genero = lg.id_genero
+             WHERE lg.id_livro = ?`,
+            [id]
+        );
+
+        res.json({
+            ...livros[0],
+            autores,
+            generos
+        });
+
     } catch (erro) {
         console.error(erro);
-        res.status(500).json({ mensagem: 'Erro ao consultar livro.' });
+        res.status(500).json({
+            mensagem: 'Erro ao consultar livro.'
+        });
     }
 });
 
