@@ -5,8 +5,8 @@ const botao = document.getElementById('btn-login');
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
-    const email = document.getElementById('email').ariaValueMax.trim();
-    const password = document.getElementById('password').ariaValueMax;
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
 
     mensagem.textContent = '';
     botao.disabled = true;
@@ -29,7 +29,7 @@ form.addEventListener('submit', async (event) => {
             mensagem.className = 'error';
             return;
         }
-        sessionStorage.setItem('token', dados.token);
+        localStorage.setItem('token', dados.token);
 
         mensagem.textContent = 'Login efetuado com sucesso.';
         mensagem.className = 'success';
