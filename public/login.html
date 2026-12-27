@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">    
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Clube de Leitura - Login</title>
+        <link rel="stylesheet" href="css/login.css">
+        <script src="js/login.js" defer></script>
+    </head>
+
+    <body>
+        <main>
+            <h1 class="logo">Clube de Leitura</h1>
+            <div class="login-container">
+                <h2>Bem-vindo de volta!</h2>
+                <p>Iniciar sessão na tua conta.</p>
+                <form id="form-login">
+                    <label for="email">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Insira o seu email"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <label for="password">Palavra-passe</label>
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Insira a sua palavra-passe"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button type="submit" id="btn-login">Iniciar sessão</button>
+
+                    <p id="mensagem" role="status"></p>
+                </form>
+            </div>
+        </main>
+    </body>
+</html>
