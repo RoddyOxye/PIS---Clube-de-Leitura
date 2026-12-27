@@ -17,8 +17,10 @@ const server = http.createServer(app);
 iniciarChat(server);
 const porta = 3000;
 const host = '127.0.0.1';
+const path = require('path');
 
 app.use(express.json());
+app.use(express.static(path.join(__dirname, '../public')));
 
 app.get('/api/estado', (req, res) => {
     res.json({
