@@ -101,3 +101,19 @@ button:disabled {
 .sucesso {
     color: #355745;
 }
+
+.link-autenticacao {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.link-autenticacao a {
+    color: #355745;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.link-autenticacao a:hover {
+    text-decoration: underline;
+}

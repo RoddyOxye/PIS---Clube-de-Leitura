@@ -40,3 +40,11 @@ form.addEventListener('submit', async (event) => {
         botao.disabled = false;
     }
 });
+
+const parametros = new URLSearchParams(window.location.search);
+
+if(parametros.get('registo') === 'sucesso'){
+    mensagem.textContent = 'Conta criada com sucesso! Inicia Sessão.';
+    mensagem.className = 'success';
+    history.replaceState({}, document.title, window.location.pathname);
+}
