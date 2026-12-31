@@ -1,20 +1,33 @@
 <!DOCTYPE html>
-<html lang="en"> 
-    <head>  
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <title>Clube de Leitura</title>
+    <title>Clube de Leitura</title>
 
-        <link rel="stylesheet" href=" css/style.css">
-        <script src="js/script.js" defer></script>
-    </head>
+    <link rel="stylesheet" href="css/style.css">
 
-    <body> 
-        <main>
-            <h1>Clube de Leitura</h1>
-            <p>Descobre livros, partilha histórias e encontra novos amigos.</p>
-            <p id = "estado" role = "status">A verificar ligação à API...</p>
-        </main>
-    </body>
+    <script src="js/sessao.js" defer></script>
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+
+    <main>
+        <h1>Clube de Leitura</h1>
+
+        <p id="estado" role="status">A verificar sessão...</p>
+
+        <section id="conteudo" hidden>
+            <h2 id="nome-utilizador"></h2>
+            <p id="perfil-utilizador"></p>
+
+            <button id="btn-logout">
+                Terminar sessão
+            </button>
+        </section>
+
+    </main>
+
+</body>
 </html>

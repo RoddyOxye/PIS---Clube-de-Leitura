@@ -24,3 +24,22 @@ main {
 #estado {
     color: #527a56;
 }
+
+#conteudo h2 {
+    color: #355745;
+    margin-bottom: 10px;
+}
+
+#btn-logout {
+    background-color: #355745;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+#btn-logout:hover {
+    background-color: #294536;
+}

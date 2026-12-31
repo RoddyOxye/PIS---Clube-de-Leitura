@@ -48,10 +48,7 @@ async function autenticarGoogle(credenciais) {
             mensagemGoogle.className = 'erro';
             return;
         }
-        localStorage.setItem('token', dados.token);
-
-        mensagemGoogle.textContent = 'Login com google efetuado com sucesso. A redirecionar...';
-        mensagemGoogle.className = 'sucesso';
+        iniciarSessao(dados.token);
     }catch (erro) {
         mensagemGoogle.textContent = 'Erro ao iniciar sessão com Google. Por favor, tente novamente mais tarde.';
         mensagemGoogle.className = 'erro';

@@ -29,10 +29,7 @@ form.addEventListener('submit', async (event) => {
             mensagem.className = 'error';
             return;
         }
-        localStorage.setItem('token', dados.token);
-
-        mensagem.textContent = 'Login efetuado com sucesso.';
-        mensagem.className = 'success';
+        iniciarSessao(dados.token);
     }catch(error){
         mensagem.textContent = 'Ocorreu um erro ao efetuar o login.';
         mensagem.className = 'error';
