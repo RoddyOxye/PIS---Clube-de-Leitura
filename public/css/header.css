@@ -24,20 +24,32 @@
 .utilizador {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 20px;
+}
+
+#nome-header {
+    font-size: 15px;
+    font-weight: 500;
 }
 
 #btn-logout {
-    background-color: transparent;
-    border: 1px solid #ffffff80;
-    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 9px 16px;
+    background-color: #ffffff10;
+    border: 1px solid #ffffff40;
+    border-radius: 8px;
     color: white;
-    padding: 8px 14px;
+    font-size: 14px;
+    font-family: inherit;
     cursor: pointer;
+    transition: background-color 0.2s;
 }
 
 #btn-logout:hover {
-    background-color: #52745e;
+    background-color: #ffffff25;
 }
 
 .navegacao {
