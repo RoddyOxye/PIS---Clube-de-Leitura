@@ -63,7 +63,7 @@ const camposSessao = {
     }
 };
 
-// Função para criar o corpo dos pedidos
+// Corpo dos pedidos
 
 function body(properties, required = [], example) {
     return {
@@ -241,6 +241,35 @@ O chat é testado separadamente das rotas REST.
             )
         },
 
+        '/api/utilizadores/google/config': {
+            get: operacao(
+                'Utilizadores', 'Consultar configuração do Google',
+                [200],
+                {
+                    security: [],
+                    description: 'Devolve o Client ID público utilizado pelo frontend.',
+                    responses: {
+                        200: {
+                            description: 'Configuração do Google.',
+                            content: {
+                                'application/json': {
+                                    schema: {
+                                        type: 'object',
+                                        properties: {
+                                            clientId: {
+                                                type: 'string',
+                                                nullable: true
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            )
+        },
+
         '/api/utilizadores/perfil': {
             get: operacao(
                 'Utilizadores', 'Consultar perfil',
@@ -259,7 +288,10 @@ O chat é testado separadamente das rotas REST.
                         {
                             name: 'pesquisa',
                             in: 'query',
-                            schema: { type: 'string' },
+                            schema: {
+                                type: 'string',
+                                maxLength: 255
+                            },
                             description: 'Pesquisar por título, ISBN ou autor'
                         },
                         {
@@ -306,7 +338,10 @@ O chat é testado separadamente das rotas REST.
 
             get: operacao(
                 'Livros', 'Consultar livro',
-                [200, 400, 401, 404, 500]
+                [200, 400, 401, 404, 500],
+                {
+                    description: 'Devolve os detalhes do livro, autores, géneros e classificações.'
+                }
             ),
 
             patch: operacao(

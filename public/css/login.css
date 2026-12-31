@@ -117,3 +117,30 @@ button:disabled {
 .link-autenticacao a:hover {
     text-decoration: underline;
 }
+
+.separador {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    color: #777;
+    font-size: 14px;
+}
+
+.separador::before,
+.separador::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background-color: #ddd;
+}
+
+#google-button {
+    display: flex;
+    justify-content: center;
+}
+
+#mensagem-google {
+    margin-top: 15px;
+    text-align: center;
+}

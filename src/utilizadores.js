@@ -167,4 +167,8 @@ router.post('/google', async (req, res) => {
     }
 });
 
+router.get('/google/config', (req, res) => {
+    res.json({ clientId: process.env.GOOGLE_CLIENT_ID });
+});
+
 module.exports = router;

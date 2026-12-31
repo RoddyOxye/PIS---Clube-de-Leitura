@@ -6,6 +6,8 @@
         <title>Clube de Leitura - Login</title>
         <link rel="stylesheet" href="css/login.css">
         <script src="js/login.js" defer></script>
+        <script src="https://accounts.google.com/gsi/client" defer></script>
+        <script src="js/google-login.js" defer></script>
     </head>
 
     <body>
@@ -37,6 +39,10 @@
 
                     <p id="mensagem" role="status"></p>
                 </form>
+
+                <div class="separador">ou</div>
+                <div id="google-button"></div>
+                <p id="mensagem-google" role="status"></p>
 
                 <p class="link-autenticacao">
                     Ainda não tens conta?
