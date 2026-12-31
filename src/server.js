@@ -11,6 +11,7 @@ const listas = require('./listas');
 const clubes = require('./clubes');
 const sessoes = require('./sessoes');
 const iniciarChat = require('./chat');
+const openlibrary = require('./openlibrary');
 const http = require('http');
 const app = express();
 const server = http.createServer(app);
@@ -37,6 +38,7 @@ app.use('/api/biblioteca', biblioteca);
 app.use('/api/listas', listas);
 app.use('/api/sessoes', sessoes);
 app.use('/api/clubes', clubes);
+app.use('/api/openlibrary', openlibrary);
 app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swaggerDocument));
 
 app.use('/api', (req, res) => {

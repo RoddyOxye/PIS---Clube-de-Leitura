@@ -93,7 +93,10 @@ const respostasHTTP = {
     403: 'Não tens permissão para realizar esta operação.',
     404: 'Registo não encontrado ou inacessível.',
     409: 'Conflito com um registo existente ou regra de negócio.',
-    500: 'Erro interno do servidor.'
+    429: 'Limite de pedidos atingido.',
+    500: 'Erro interno do servidor.',
+    502: 'Erro ao comunicar com a API externa.',
+    504: 'A API externa demorou demasiado a responder.'
 };
 
 function operacao(tag, summary, codigos, opcoes = {}) {
@@ -123,6 +126,11 @@ module.exports = {
 API para gestão do Clube de Leitura.
 
 A autenticação é realizada através de JWT.
+
+### Open Library
+
+Integração com a API externa Open Library para pesquisa
+de livros, autores e ISBN.
 
 ### Chat em tempo real (Socket.IO)
 
@@ -165,6 +173,7 @@ O chat é testado separadamente das rotas REST.
         { name: 'Estado' },
         { name: 'Utilizadores' },
         { name: 'Livros' },
+        { name: 'Open Library' },
         { name: 'Autores' },
         { name: 'Géneros' },
         { name: 'Críticas' },
@@ -361,6 +370,32 @@ O chat é testado separadamente das rotas REST.
                 [204, 400, 401, 403, 404, 409, 500],
                 {
                     description: 'Apenas administradores.'
+                }
+            )
+        },
+
+        // ==================== OPEN LIBRARY ====================
+
+        '/api/openlibrary': {
+            get: operacao(
+                'Open Library', 'Pesquisar livros externos',
+                [200, 400, 401, 429, 500, 502, 504],
+                {
+                    description: 'Pesquisa até 15 livros na API externa Open Library.',
+                    parameters: [
+                        {
+                            name: 'pesquisa',
+                            in: 'query',
+                            required: true,
+                            schema: {
+                                type: 'string',
+                                minLength: 2,
+                                maxLength: 255
+                            },
+                            description: 'Título, autor ou ISBN',
+                            example: 'Harry Potter'
+                        }
+                    ]
                 }
             )
         },
