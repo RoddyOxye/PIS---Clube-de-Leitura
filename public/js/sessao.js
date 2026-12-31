@@ -1,5 +1,5 @@
 function obterToken() {
-    return sessionStorage.getItem('token');
+    return localStorage.getItem('token');
 }
 
 function iniciarSessao(token) {
