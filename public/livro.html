@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detalhes | Clube de Leitura</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/inicio.css">
+    <link rel="stylesheet" href="css/livros.css">
+
+    <script src="js/sessao.js" defer></script>
+    <script src="js/header.js" defer></script>
+    <script src="js/livros-ui.js" defer></script>
+    <script src="js/livro.js" defer></script>
+</head>
+<body>
+
+    <header id="header" hidden></header>
+
+    <main>
+
+        <a href="livros.html" class="voltar">
+            ← Voltar ao catálogo
+        </a>
+
+        <p id="estado" role="status">A carregar livro...</p>
+
+        <section id="conteudo" class="detalhes-livro" hidden>
+
+            <div id="capa-detalhes"></div>
+
+            <div class="informacao-livro">
+
+                <h1 id="titulo"></h1>
+
+                <p id="autores"></p>
+                <p id="generos"></p>
+                <p id="isbn"></p>
+                <p id="ano"></p>
+                <p id="paginas"></p>
+                <p id="classificacao"></p>
+
+                <h2>Sinopse</h2>
+                <p id="sinopse"></p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

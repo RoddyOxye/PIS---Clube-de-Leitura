@@ -22,23 +22,26 @@ const estadoLeitura = {
     enum: ['quero_ler', 'a_ler', 'lido']
 };
 
+const isbn13 = {
+    type: 'string',
+    pattern: '^97[89][0-9]{10}$'
+};
+
+const listaIds = {
+    type: 'array',
+    minItems: 1,
+    items: id
+};
+
 const camposLivro = {
     titulo: { type: 'string', maxLength: 255 },
-    isbn: { type: 'string', pattern: '^97[89][0-9]{10}$' },
+    isbn: isbn13,
     ano_publicacao: { type: 'integer', nullable: true },
     sinopse: { type: 'string', nullable: true },
     numero_paginas: { type: 'integer', minimum: 1, nullable: true },
     capa_url: { type: 'string', nullable: true },
-    autores: {
-        type: 'array',
-        minItems: 1,
-        items: id
-    },
-    generos: {
-        type: 'array',
-        minItems: 1,
-        items: id
-    }
+    autores: listaIds,
+    generos: listaIds
 };
 
 const camposCritica = {
@@ -63,6 +66,8 @@ const camposSessao = {
     }
 };
 
+// Corpo dos pedidos
+
 function body(properties, required = [], example) {
     return {
         required: true,
@@ -79,6 +84,17 @@ function body(properties, required = [], example) {
         }
     };
 }
+
+function bodyNome(maxLength, nome) {
+    return body({
+        nome: {
+            type: 'string',
+            maxLength
+        }
+    }, ['nome'], { nome });
+}
+
+// Respostas HTTP
 
 const respostasHTTP = {
     200: 'Pedido efetuado com sucesso.',
@@ -108,8 +124,11 @@ function operacao(tag, summary, codigos, opcoes = {}) {
     return {
         tags: [tag],
         summary,
-        responses,
-        ...opcoes
+        ...opcoes,
+        responses: {
+            ...responses,
+            ...opcoes.responses
+        }
     };
 }
 
@@ -135,22 +154,27 @@ A autenticação é realizada através de JWT.
 
 ### Open Library
 
-Pesquisa e importação de livros através da API externa
-Open Library. A importação é reservada aos administradores.
+Pesquisa e importação automática de livros através
+da API externa Open Library.
+
+Qualquer utilizador autenticado pode importar um livro
+pelo ISBN. Caso já exista, é devolvido o ID do livro.
+
+Os livros importados são inicialmente associados
+ao género Por classificar.
 
 ### Chat em tempo real (Socket.IO)
 
-O chat utiliza uma ligação Socket.IO autenticada através
-de auth.token.
+O chat utiliza uma ligação Socket.IO autenticada
+através de auth.token.
 
 Eventos disponíveis:
 
-- historico: recebe o ID do clube e devolve as últimas 100 mensagens.
+- historico: consulta as últimas 100 mensagens do clube.
 - enviarMensagem: recebe um objeto com id_clube e texto.
-- novaMensagem: envia uma nova mensagem aos membros do clube.
+- novaMensagem: envia mensagens aos membros do clube.
 
 Apenas membros do clube podem enviar e consultar mensagens.
-O chat é testado separadamente das rotas REST.
         `
     },
 
@@ -303,7 +327,7 @@ O chat é testado separadamente das rotas REST.
                         filtro('pesquisa', {
                             type: 'string',
                             maxLength: 255
-                        }, 'Pesquisar por título, ISBN ou autor'),
+                        }, 'Título, ISBN ou autor'),
 
                         filtro('genero', id, 'ID do género'),
                         filtro('autor', id, 'ID do autor')
@@ -359,7 +383,10 @@ O chat é testado separadamente das rotas REST.
 
             delete: operacao(
                 'Livros', 'Apagar livro',
-                [204, 400, 401, 403, 404, 409, 500]
+                [204, 400, 401, 403, 404, 409, 500],
+                {
+                    description: 'Apenas administradores.'
+                }
             )
         },
 
@@ -373,15 +400,12 @@ O chat é testado separadamente das rotas REST.
                     description: 'Pesquisa até 15 livros na Open Library.',
                     parameters: [
                         {
-                            name: 'pesquisa',
-                            in: 'query',
-                            required: true,
-                            schema: {
+                            ...filtro('pesquisa', {
                                 type: 'string',
                                 minLength: 2,
                                 maxLength: 255
-                            },
-                            description: 'Título, autor ou ISBN',
+                            }, 'Título, autor ou ISBN'),
+                            required: true,
                             example: 'Harry Potter'
                         }
                     ]
@@ -391,24 +415,46 @@ O chat é testado separadamente das rotas REST.
 
         '/api/openlibrary/importar': {
             post: operacao(
-                'Open Library', 'Importar livro',
-                [201, 400, 401, 403, 404, 409, 422, 429, 500, 502, 504],
+                'Open Library', 'Importar automaticamente um livro',
+                [200, 201, 400, 401, 404, 422, 429, 500, 502, 504],
                 {
-                    description: 'Importa um livro pelo ISBN. Apenas administradores.',
+                    description: 'Importa um livro pelo ISBN ou devolve o ID do livro existente. Disponível para todos os utilizadores autenticados.',
+
                     requestBody: body({
-                        isbn: {
-                            type: 'string',
-                            pattern: '^97[89][0-9]{10}$'
+                        isbn: isbn13
+                    }, ['isbn'], {
+                        isbn: '9780140328721'
+                    }),
+
+                    responses: {
+                        200: {
+                            description: 'Livro já disponível no catálogo.',
+                            content: {
+                                'application/json': {
+                                    example: {
+                                        id_livro: 5,
+                                        titulo: 'Fantastic Mr. Fox',
+                                        importado: false,
+                                        mensagem: 'Livro já disponível no catálogo.'
+                                    }
+                                }
+                            }
                         },
-                        generos: {
-                            type: 'array',
-                            minItems: 1,
-                            items: id
+
+                        201: {
+                            description: 'Livro importado com sucesso.',
+                            content: {
+                                'application/json': {
+                                    example: {
+                                        id_livro: 5,
+                                        titulo: 'Fantastic Mr. Fox',
+                                        importado: true,
+                                        mensagem: 'Livro importado com sucesso.'
+                                    }
+                                }
+                            }
                         }
-                    }, ['isbn', 'generos'], {
-                        isbn: '9780140328721',
-                        generos: [1]
-                    })
+                    }
                 }
             )
         },
@@ -425,11 +471,7 @@ O chat é testado separadamente das rotas REST.
                 'Autores', 'Criar autor',
                 [201, 400, 401, 403, 500],
                 {
-                    requestBody: body({
-                        nome: { type: 'string', maxLength: 150 }
-                    }, ['nome'], {
-                        nome: 'Autor de teste'
-                    })
+                    requestBody: bodyNome(150, 'Autor de teste')
                 }
             )
         },
@@ -441,9 +483,7 @@ O chat é testado separadamente das rotas REST.
                 'Autores', 'Editar autor',
                 [200, 400, 401, 403, 404, 500],
                 {
-                    requestBody: body({
-                        nome: { type: 'string', maxLength: 150 }
-                    }, ['nome'])
+                    requestBody: bodyNome(150, 'Autor editado')
                 }
             ),
 
@@ -465,11 +505,7 @@ O chat é testado separadamente das rotas REST.
                 'Géneros', 'Criar género',
                 [201, 400, 401, 403, 409, 500],
                 {
-                    requestBody: body({
-                        nome: { type: 'string', maxLength: 100 }
-                    }, ['nome'], {
-                        nome: 'Mistério'
-                    })
+                    requestBody: bodyNome(100, 'Mistério')
                 }
             )
         },
@@ -481,9 +517,7 @@ O chat é testado separadamente das rotas REST.
                 'Géneros', 'Editar género',
                 [200, 400, 401, 403, 404, 409, 500],
                 {
-                    requestBody: body({
-                        nome: { type: 'string', maxLength: 100 }
-                    }, ['nome'])
+                    requestBody: bodyNome(100, 'Género editado')
                 }
             ),
 
@@ -608,11 +642,7 @@ O chat é testado separadamente das rotas REST.
                 'Listas', 'Criar lista',
                 [201, 400, 401, 500],
                 {
-                    requestBody: body({
-                        nome: { type: 'string', maxLength: 120 }
-                    }, ['nome'], {
-                        nome: 'Os meus favoritos'
-                    })
+                    requestBody: bodyNome(120, 'Os meus favoritos')
                 }
             )
         },
@@ -629,9 +659,7 @@ O chat é testado separadamente das rotas REST.
                 'Listas', 'Editar lista',
                 [200, 400, 401, 404, 500],
                 {
-                    requestBody: body({
-                        nome: { type: 'string', maxLength: 120 }
-                    }, ['nome'])
+                    requestBody: bodyNome(120, 'Lista editada')
                 }
             ),
 

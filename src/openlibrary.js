@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const db = require('./db');
 const autenticar = require('./middleware/autenticacao');
-const administrador = require('./middleware/autorizacao');
 
 const cache = new Map();
 let ultimaPesquisa = 0;
@@ -15,7 +14,7 @@ async function consultarOpenLibrary(url) {
     }
 
     if (Date.now() - ultimaPesquisa < 1000) {
-        throw criarErro(429, 'Aguarda um instante antes de pesquisar novamente.');
+        throw criarErro(429, 'Aguarda um instante antes de tentar novamente.');
     }
 
     ultimaPesquisa = Date.now();
@@ -67,6 +66,24 @@ async function consultarOpenLibrary(url) {
 
 function criarErro(status, mensagem) {
     return Object.assign(new Error(mensagem), { status });
+}
+
+async function encontrarLivro(ligacao, isbn) {
+    const [livros] = await ligacao.execute(
+        'SELECT id_livro, titulo FROM livro WHERE isbn = ?',
+        [isbn]
+    );
+
+    return livros[0];
+}
+
+function devolverLivro(res, livro) {
+    return res.status(200).json({
+        id_livro: livro.id_livro,
+        titulo: livro.titulo,
+        importado: false,
+        mensagem: 'Livro já disponível no catálogo.'
+    });
 }
 
 router.get('/', autenticar, async (req, res) => {
@@ -132,8 +149,8 @@ router.get('/', autenticar, async (req, res) => {
     }
 });
 
-router.post('/importar', autenticar, administrador, async (req, res) => {
-    const { isbn, generos } = req.body ?? {};
+router.post('/importar', autenticar, async (req, res) => {
+    const { isbn } = req.body ?? {};
 
     if (typeof isbn !== 'string' || !/^97[89]\d{10}$/.test(isbn)) {
         return res.status(400).json({
@@ -141,28 +158,13 @@ router.post('/importar', autenticar, administrador, async (req, res) => {
         });
     }
 
-    if (!Array.isArray(generos) || generos.length === 0 ||
-        !generos.every(id =>
-            Number.isInteger(id) && id > 0 && id <= 4294967295
-        )) {
-        return res.status(400).json({
-            mensagem: 'Indica géneros válidos.'
-        });
-    }
-
     let ligacao;
 
     try {
-        const [existentes] = await db.execute(
-            'SELECT id_livro FROM livro WHERE isbn = ?',
-            [isbn]
-        );
+        const existente = await encontrarLivro(db, isbn);
 
-        if (existentes.length > 0) {
-            return res.status(409).json({
-                mensagem: 'Este livro já existe no catálogo.',
-                id_livro: existentes[0].id_livro
-            });
+        if (existente) {
+            return devolverLivro(res, existente);
         }
 
         const parametros = new URLSearchParams({
@@ -183,11 +185,17 @@ router.post('/importar', autenticar, administrador, async (req, res) => {
             });
         }
 
-        const titulo = livro.title?.trim();
+        const titulo = typeof livro.title === 'string'
+            ? livro.title.trim()
+            : '';
 
-        const autores = (livro.authors || [])
-            .map(autor => autor.name?.trim())
-            .filter(Boolean);
+        const autores = Array.isArray(livro.authors)
+            ? livro.authors
+                .map(autor => typeof autor?.name === 'string'
+                    ? autor.name.trim()
+                    : '')
+                .filter(Boolean)
+            : [];
 
         if (!titulo || titulo.length > 255 ||
             autores.length === 0 ||
@@ -197,7 +205,9 @@ router.post('/importar', autenticar, administrador, async (req, res) => {
             });
         }
 
-        const ano = livro.publish_date?.match(/\b[1-9]\d{3}\b/);
+        const ano = typeof livro.publish_date === 'string'
+            ? livro.publish_date.match(/\b[1-9]\d{3}\b/)
+            : null;
 
         const anoPublicacao = ano
             ? Number(ano[0])
@@ -236,6 +246,25 @@ router.post('/importar', autenticar, administrador, async (req, res) => {
         );
 
         const idLivro = resultado.insertId;
+
+        await ligacao.execute(
+            `INSERT INTO genero (nome)
+             VALUES (?)
+             ON DUPLICATE KEY UPDATE nome = nome`,
+            ['Por classificar']
+        );
+
+        const [generos] = await ligacao.execute(
+            'SELECT id_genero FROM genero WHERE nome = ?',
+            ['Por classificar']
+        );
+
+        await ligacao.execute(
+            `INSERT INTO livro_genero (id_livro, id_genero)
+             VALUES (?, ?)`,
+            [idLivro, generos[0].id_genero]
+        );
+
         const idsAutores = new Set();
 
         for (const nome of new Set(autores)) {
@@ -267,20 +296,13 @@ router.post('/importar', autenticar, administrador, async (req, res) => {
             );
         }
 
-        for (const idGenero of new Set(generos)) {
-            await ligacao.execute(
-                `INSERT INTO livro_genero (id_livro, id_genero)
-                 VALUES (?, ?)`,
-                [idLivro, idGenero]
-            );
-        }
-
         await ligacao.commit();
 
         res.location(`/api/livros/${idLivro}`)
             .status(201).json({
                 id_livro: idLivro,
                 titulo,
+                importado: true,
                 mensagem: 'Livro importado com sucesso.'
             });
 
@@ -295,15 +317,19 @@ router.post('/importar', autenticar, administrador, async (req, res) => {
         }
 
         if (erro.code === 'ER_DUP_ENTRY') {
-            return res.status(409).json({
-                mensagem: 'Este livro já existe no catálogo.'
-            });
-        }
+            try {
+                const existente = await encontrarLivro(
+                    ligacao || db,
+                    isbn
+                );
 
-        if (erro.code === 'ER_NO_REFERENCED_ROW_2') {
-            return res.status(400).json({
-                mensagem: 'Um ou mais géneros não existem.'
-            });
+                if (existente) {
+                    return devolverLivro(res, existente);
+                }
+
+            } catch (erroConsulta) {
+                console.error(erroConsulta);
+            }
         }
 
         if (erro.status) {

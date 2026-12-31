@@ -123,3 +123,28 @@
         padding: 10px;
     }
 }
+
+.acao-livro {
+    display: block;
+    width: 100%;
+    margin-top: 15px;
+    padding: 10px;
+    background-color: #355745;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    text-align: center;
+    font-family: inherit;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.acao-livro:hover {
+    background-color: #294536;
+}
+
+.acao-livro:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
