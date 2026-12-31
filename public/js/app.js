@@ -44,16 +44,22 @@ async function carregarLivros() {
     const container = document.getElementById('livros');
 
     try {
-        const livros = await consultar('/api/livros');
+        const livros = await pesquisarOpenLibrary(
+            consultaRecomendacoes
+        );
 
-        mostrarLivros(
+        mostrarLivrosExternos(
             container,
             livros,
-            'Ainda não existem livros no catálogo.'
+            'Não existem recomendações disponíveis.',
+            4
         );
 
     } catch (erro) {
-        mostrarMensagem(container, 'Erro ao carregar livros.');
+        mostrarMensagem(
+            container,
+            'Não foi possível carregar as recomendações.'
+        );
     }
 }
 

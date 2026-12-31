@@ -148,3 +148,42 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+.lista-livros {
+    align-items: stretch;
+    grid-auto-rows: 1fr;
+}
+
+.livro {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+}
+
+.capa-livro {
+    flex-shrink: 0;
+}
+
+.capa-livro img {
+    object-fit: contain;
+}
+
+.livro h3 {
+    line-height: 1.35;
+    min-height: 2.7em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.livro p {
+    line-height: 1.4;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+}
+
+.livro .acao-livro {
+    margin-top: auto;
+}

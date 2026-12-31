@@ -7,11 +7,12 @@ const containerExterno = document.getElementById('livros-externos');
 const total = document.getElementById('total-livros');
 const estadoExterno = document.getElementById('estado-externo');
 const seccaoExterna = document.getElementById('seccao-externa');
-const btnPesquisar = document.getElementById('btn-pesquisar');
 const btnLimpar = document.getElementById('btn-limpar');
+const tituloResultados = document.getElementById('titulo-resultados');
 
+let temporizador;
+let versaoPesquisa = 0;
 let ultimaPesquisaExterna = 0;
-let aImportar = false;
 
 async function carregarPagina() {
     const estado = document.getElementById('estado');
@@ -56,40 +57,60 @@ async function carregarFiltros() {
 }
 
 async function carregarLivros() {
+    const versao = ++versaoPesquisa;
     const termo = pesquisa.value.trim();
+
     const parametros = new URLSearchParams();
 
-    if (termo) {
-        parametros.set('pesquisa', termo);
-    }
+    if (termo) parametros.set('pesquisa', termo);
+    if (genero.value) parametros.set('genero', genero.value);
+    if (autor.value) parametros.set('autor', autor.value);
 
-    if (genero.value) {
-        parametros.set('genero', genero.value);
-    }
-
-    if (autor.value) {
-        parametros.set('autor', autor.value);
-    }
-
-    const pesquisarExternos =
-        termo.length >= 2 && !genero.value && !autor.value;
-
-    btnPesquisar.disabled = true;
-    btnLimpar.disabled = true;
-
-    total.textContent = 'A carregar livros...';
+    const temFiltros = Boolean(genero.value || autor.value);
 
     seccaoExterna.hidden = true;
     containerExterno.replaceChildren();
+
+    total.textContent = 'A carregar livros...';
+
+    if (!termo && !temFiltros) {
+        tituloResultados.textContent = 'Recomendações de leitura';
+
+        try {
+            const livros = await consultarExternos(
+                consultaRecomendacoes, versao
+            );
+
+            if (versao !== versaoPesquisa) return;
+
+            total.textContent = '';
+
+            mostrarLivrosExternos(
+                container,
+                livros,
+                'Não existem recomendações disponíveis.'
+            );
+
+        } catch (erro) {
+            if (versao !== versaoPesquisa) return;
+
+            total.textContent = '';
+            mostrarMensagem(container, erro.message);
+        }
+
+        return;
+    }
+
+    tituloResultados.textContent = 'No nosso catálogo';
 
     let livros = [];
 
     try {
         livros = await consultar(`/api/livros?${parametros}`);
 
-        total.textContent = livros.length === 1
-            ? '1 livro encontrado'
-            : `${livros.length} livros encontrados`;
+        if (versao !== versaoPesquisa) return;
+
+        total.textContent = `${livros.length} livro(s) encontrado(s)`;
 
         mostrarLivros(
             container,
@@ -99,40 +120,47 @@ async function carregarLivros() {
         );
 
     } catch (erro) {
+        if (versao !== versaoPesquisa) return;
+
         total.textContent = '';
 
         mostrarMensagem(container, 'Erro ao carregar livros.');
     }
 
-    if (pesquisarExternos) {
-        await carregarLivrosExternos(termo, livros);
+    if (termo.length >= 2 && !temFiltros) {
+        await carregarLivrosExternos(
+            termo, livros, versao
+        );
     }
-
-    btnPesquisar.disabled = false;
-    btnLimpar.disabled = false;
 }
 
-async function carregarLivrosExternos(termo, livrosLocais) {
+async function consultarExternos(termo, versao) {
+    const espera = 1100 - (
+        Date.now() - ultimaPesquisaExterna
+    );
+
+    if (espera > 0) {
+        await new Promise(resolve => setTimeout(resolve, espera));
+    }
+
+    if (versao !== versaoPesquisa) return [];
+
+    ultimaPesquisaExterna = Date.now();
+
+    return pesquisarOpenLibrary(termo);
+}
+
+async function carregarLivrosExternos(
+    termo, livrosLocais, versao
+) {
     seccaoExterna.hidden = false;
 
     estadoExterno.textContent = 'A pesquisar na Open Library...';
 
     try {
-        const parametros = new URLSearchParams({
-            pesquisa: termo
-        });
+        const dados = await consultarExternos(termo, versao);
 
-        ultimaPesquisaExterna = Date.now();
-
-        const resposta = await pedidoAPI(
-            `/api/openlibrary?${parametros}`
-        );
-
-        const dados = await resposta.json();
-
-        if (!resposta.ok) {
-            throw new Error(dados.mensagem);
-        }
+        if (versao !== versaoPesquisa) return;
 
         const isbns = new Set(
             livrosLocais.map(livro => livro.isbn)
@@ -153,120 +181,51 @@ async function carregarLivrosExternos(termo, livrosLocais) {
         estadoExterno.textContent =
             `${externos.length} resultado(s) adicional(is)`;
 
-        mostrarLivrosExternos(externos);
-
-    } catch (erro) {
-        estadoExterno.textContent = erro.message;
-    }
-}
-
-function mostrarLivrosExternos(livros) {
-    containerExterno.replaceChildren();
-
-    if (livros.length === 0) {
-        mostrarMensagem(
+        mostrarLivrosExternos(
             containerExterno,
+            externos,
             'Não existem resultados adicionais.'
         );
-        return;
-    }
-
-    livros.forEach(livro => {
-        const cartao = criarCartaoLivro(livro);
-
-        const autores = document.createElement('p');
-
-        autores.textContent = livro.autores.length
-            ? livro.autores.join(', ')
-            : 'Autor desconhecido';
-
-        cartao.appendChild(autores);
-
-        if (livro.isbn) {
-            const botao = document.createElement('button');
-
-            botao.className = 'acao-livro';
-            botao.textContent = 'Ver livro';
-
-            botao.addEventListener('click', () => {
-                abrirLivroExterno(livro.isbn, botao);
-            });
-
-            cartao.appendChild(botao);
-
-        } else {
-            const aviso = document.createElement('p');
-            aviso.textContent = 'Sem ISBN-13 disponível.';
-
-            cartao.appendChild(aviso);
-        }
-
-        containerExterno.appendChild(cartao);
-    });
-}
-
-async function abrirLivroExterno(isbn, botao) {
-    if (aImportar) return;
-
-    aImportar = true;
-
-    botao.disabled = true;
-    botao.textContent = 'A carregar...';
-
-    estadoExterno.textContent = '';
-
-    try {
-        const espera = 1000 - (
-            Date.now() - ultimaPesquisaExterna
-        );
-
-        if (espera > 0) {
-            await new Promise(resolve =>
-                setTimeout(resolve, espera + 100)
-            );
-        }
-
-        const resposta = await pedidoAPI('/api/openlibrary/importar', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ isbn })
-        });
-
-        const dados = await resposta.json();
-
-        if (!resposta.ok) {
-            throw new Error(dados.mensagem);
-        }
-
-        window.location.href = `livro.html?id=${dados.id_livro}`;
 
     } catch (erro) {
-        estadoExterno.textContent = erro.message;
-
-        botao.disabled = false;
-        botao.textContent = 'Ver livro';
-
-    } finally {
-        aImportar = false;
+        if (versao === versaoPesquisa) {
+            estadoExterno.textContent = erro.message;
+        }
     }
 }
 
-form.addEventListener('submit', (event) => {
+pesquisa.addEventListener('input', () => {
+    clearTimeout(temporizador);
+    versaoPesquisa++;
+
+    temporizador = setTimeout(carregarLivros, 1200);
+});
+
+genero.addEventListener('change', () => {
+    clearTimeout(temporizador);
+    carregarLivros();
+});
+
+autor.addEventListener('change', () => {
+    clearTimeout(temporizador);
+    carregarLivros();
+});
+
+form.addEventListener('submit', event => {
     event.preventDefault();
 
-    if (!btnPesquisar.disabled) {
-        carregarLivros();
-    }
+    clearTimeout(temporizador);
+    carregarLivros();
 });
 
 btnLimpar.addEventListener('click', () => {
+    clearTimeout(temporizador);
+
     form.reset();
     carregarLivros();
 });
 
-window.addEventListener('pageshow', (event) => {
+window.addEventListener('pageshow', event => {
     if (event.persisted) {
         window.location.reload();
     }
