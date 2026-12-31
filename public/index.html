@@ -7,26 +7,23 @@
     <title>Clube de Leitura</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
 
     <script src="js/sessao.js" defer></script>
+    <script src="js/header.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
 <body>
 
-    <main>
-        <h1>Clube de Leitura</h1>
+    <header id="header" hidden></header>
 
+    <main>
         <p id="estado" role="status">A verificar sessão...</p>
 
         <section id="conteudo" hidden>
-            <h2 id="nome-utilizador"></h2>
+            <h1 id="nome-utilizador"></h1>
             <p id="perfil-utilizador"></p>
-
-            <button id="btn-logout">
-                Terminar sessão
-            </button>
         </section>
-
     </main>
 
 </body>

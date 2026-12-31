@@ -43,3 +43,35 @@ main {
 #btn-logout:hover {
     background-color: #294536;
 }
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f7f5f0;
+    color: #333;
+    min-height: 100vh;
+}
+
+main {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
+}
+
+h1 {
+    color: #355745;
+    margin-bottom: 15px;
+}
+
+#estado {
+    color: #527a56;
+}

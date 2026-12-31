@@ -4,6 +4,8 @@ async function carregarPagina() {
     try {
         const utilizador = await verificarSessao();
 
+        carregarHeader(utilizador);
+
         document.getElementById('nome-utilizador').textContent =
             `Olá, ${utilizador.nome}!`;
 
@@ -18,9 +20,6 @@ async function carregarPagina() {
         estado.textContent = erro.message;
     }
 }
-
-document.getElementById('btn-logout')
-    .addEventListener('click', terminarSessao);
 
 window.addEventListener('pageshow', (event) => {
     if (event.persisted) {
