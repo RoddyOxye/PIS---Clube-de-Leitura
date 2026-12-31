@@ -9,13 +9,19 @@ async function iniciarGoogle() {
             throw new Error();
         }
 
+        google.accounts.id.initialize({
+            client_id: dados.clientId,
+            callback: autenticarGoogle,
+            auto_select: false
+        });
+
         google.accounts.id.renderButton(
             document.getElementById('google-button'),
             {
                 theme: 'outline',
                 size: 'large',
-                text: signin_with,
-                locate: 'pt',
+                text: 'signin_with',
+                locale: 'pt',
             }
         );
     }catch (erro) {
@@ -42,7 +48,7 @@ async function autenticarGoogle(credenciais) {
             mensagemGoogle.className = 'erro';
             return;
         }
-        sessionStorage.setItem('token', dados.token);
+        localStorage.setItem('token', dados.token);
 
         mensagemGoogle.textContent = 'Login com google efetuado com sucesso. A redirecionar...';
         mensagemGoogle.className = 'sucesso';
