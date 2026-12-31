@@ -1,0 +1,125 @@
+.boas-vindas {
+    background-color: #e5ece2;
+    border-radius: 16px;
+    padding: 35px;
+    margin-bottom: 35px;
+}
+
+.boas-vindas h1 {
+    font-family: Georgia, serif;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.boas-vindas p {
+    color: #617466;
+}
+
+.seccao {
+    margin-bottom: 40px;
+}
+
+.seccao h2 {
+    color: #355745;
+    font-family: Georgia, serif;
+    margin-bottom: 20px;
+}
+
+.lista-livros {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.livro {
+    background-color: white;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0000000a;
+}
+
+.capa-livro {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    background-color: #e5ece2;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #617466;
+}
+
+.capa-livro img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.livro h3 {
+    font-size: 16px;
+    margin-top: 15px;
+}
+
+.livro p {
+    color: #777;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.lista-sessoes {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.sessao {
+    background-color: white;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 3px 12px #0000000a;
+}
+
+.sessao h3 {
+    color: #355745;
+}
+
+.sessao p {
+    color: #777;
+    font-size: 14px;
+}
+
+.mensagem-vazia {
+    grid-column: 1 / -1;
+    color: #777;
+    padding: 20px;
+    background-color: white;
+    border-radius: 12px;
+}
+
+@media (max-width: 800px) {
+    .lista-livros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 450px) {
+    .boas-vindas {
+        padding: 25px;
+    }
+
+    .boas-vindas h1 {
+        font-size: 25px;
+    }
+
+    .lista-livros {
+        gap: 10px;
+    }
+
+    .livro {
+        padding: 10px;
+    }
+}

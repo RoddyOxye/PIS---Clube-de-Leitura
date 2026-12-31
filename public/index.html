@@ -4,10 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Clube de Leitura</title>
+    <title>Início | Clube de Leitura</title>
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/inicio.css">
 
     <script src="js/sessao.js" defer></script>
     <script src="js/header.js" defer></script>
@@ -20,10 +21,32 @@
     <main>
         <p id="estado" role="status">A verificar sessão...</p>
 
-        <section id="conteudo" hidden>
-            <h1 id="nome-utilizador"></h1>
-            <p id="perfil-utilizador"></p>
-        </section>
+        <div id="conteudo" hidden>
+
+            <section class="boas-vindas">
+                <h1 id="nome-utilizador"></h1>
+                <p>O que vamos ler hoje?</p>
+            </section>
+
+            <section class="seccao">
+                <h2>A ler agora</h2>
+
+                <div id="a-ler" class="lista-livros"></div>
+            </section>
+
+            <section class="seccao">
+                <h2>Descobrir livros</h2>
+
+                <div id="livros" class="lista-livros"></div>
+            </section>
+
+            <section class="seccao">
+                <h2>Próximas sessões</h2>
+
+                <div id="sessoes" class="lista-sessoes"></div>
+            </section>
+
+        </div>
     </main>
 
 </body>
