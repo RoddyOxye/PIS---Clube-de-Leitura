@@ -1,0 +1,84 @@
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 25px 0;
+}
+
+.filtros input,
+.filtros select {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    background-color: white;
+}
+
+.filtros input {
+    flex: 2;
+    min-width: 220px;
+}
+
+.filtros select {
+    flex: 1;
+    min-width: 150px;
+}
+
+.filtros input:focus,
+.filtros select:focus {
+    outline: 2px solid #355745;
+}
+
+.filtros button {
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: 1px solid #355745;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+#btn-pesquisar {
+    background-color: #355745;
+    color: white;
+}
+
+#btn-pesquisar:hover {
+    background-color: #294536;
+}
+
+#btn-limpar {
+    color: #355745;
+    background-color: white;
+}
+
+#btn-limpar:hover {
+    background-color: #e5ece2;
+}
+
+.filtros button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#total-livros,
+#estado-filtros {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+    .filtros {
+        flex-direction: column;
+    }
+
+    .filtros input,
+    .filtros select,
+    .filtros button {
+        width: 100%;
+        min-width: 0;
+    }
+}

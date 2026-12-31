@@ -44,3 +44,13 @@ async function verificarSessao() {
     }
     return resposta.json();
 }
+
+async function consultar(url) {
+    const resposta = await pedidoAPI(url);
+
+    if (!resposta.ok) {
+        throw new Error('Erro ao carregar dados.');
+    }
+
+    return resposta.json();
+}
