@@ -35,7 +35,7 @@ async function autenticarGoogle(credenciais) {
 
     try{
         const resposta = await fetch('/api/utilizadores/google', {
-            mehod: 'POST',
+            method: 'POST',
             headers: {
                 'Content-type' : 'application/json'
             },
