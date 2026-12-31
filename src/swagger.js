@@ -63,8 +63,6 @@ const camposSessao = {
     }
 };
 
-// Corpo dos pedidos
-
 function body(properties, required = [], example) {
     return {
         required: true,
@@ -82,8 +80,6 @@ function body(properties, required = [], example) {
     };
 }
 
-// Respostas HTTP
-
 const respostasHTTP = {
     200: 'Pedido efetuado com sucesso.',
     201: 'Registo criado com sucesso.',
@@ -93,6 +89,7 @@ const respostasHTTP = {
     403: 'Não tens permissão para realizar esta operação.',
     404: 'Registo não encontrado ou inacessível.',
     409: 'Conflito com um registo existente ou regra de negócio.',
+    422: 'Dados insuficientes para concluir a operação.',
     429: 'Limite de pedidos atingido.',
     500: 'Erro interno do servidor.',
     502: 'Erro ao comunicar com a API externa.',
@@ -116,6 +113,15 @@ function operacao(tag, summary, codigos, opcoes = {}) {
     };
 }
 
+function filtro(name, schema, description) {
+    return {
+        name,
+        in: 'query',
+        schema,
+        description
+    };
+}
+
 module.exports = {
     openapi: '3.0.3',
 
@@ -129,8 +135,8 @@ A autenticação é realizada através de JWT.
 
 ### Open Library
 
-Integração com a API externa Open Library para pesquisa
-de livros, autores e ISBN.
+Pesquisa e importação de livros através da API externa
+Open Library. A importação é reservada aos administradores.
 
 ### Chat em tempo real (Socket.IO)
 
@@ -256,7 +262,7 @@ O chat é testado separadamente das rotas REST.
                 [200],
                 {
                     security: [],
-                    description: 'Devolve o Client ID público utilizado pelo frontend.',
+                    description: 'Devolve o Client ID público.',
                     responses: {
                         200: {
                             description: 'Configuração do Google.',
@@ -294,27 +300,13 @@ O chat é testado separadamente das rotas REST.
                 [200, 400, 401, 500],
                 {
                     parameters: [
-                        {
-                            name: 'pesquisa',
-                            in: 'query',
-                            schema: {
-                                type: 'string',
-                                maxLength: 255
-                            },
-                            description: 'Pesquisar por título, ISBN ou autor'
-                        },
-                        {
-                            name: 'genero',
-                            in: 'query',
-                            schema: id,
-                            description: 'Filtrar pelo ID do género'
-                        },
-                        {
-                            name: 'autor',
-                            in: 'query',
-                            schema: id,
-                            description: 'Filtrar pelo ID do autor'
-                        }
+                        filtro('pesquisa', {
+                            type: 'string',
+                            maxLength: 255
+                        }, 'Pesquisar por título, ISBN ou autor'),
+
+                        filtro('genero', id, 'ID do género'),
+                        filtro('autor', id, 'ID do autor')
                     ]
                 }
             ),
@@ -349,7 +341,7 @@ O chat é testado separadamente das rotas REST.
                 'Livros', 'Consultar livro',
                 [200, 400, 401, 404, 500],
                 {
-                    description: 'Devolve os detalhes do livro, autores, géneros e classificações.'
+                    description: 'Devolve os detalhes, autores, géneros e classificações.'
                 }
             ),
 
@@ -367,10 +359,7 @@ O chat é testado separadamente das rotas REST.
 
             delete: operacao(
                 'Livros', 'Apagar livro',
-                [204, 400, 401, 403, 404, 409, 500],
-                {
-                    description: 'Apenas administradores.'
-                }
+                [204, 400, 401, 403, 404, 409, 500]
             )
         },
 
@@ -381,7 +370,7 @@ O chat é testado separadamente das rotas REST.
                 'Open Library', 'Pesquisar livros externos',
                 [200, 400, 401, 429, 500, 502, 504],
                 {
-                    description: 'Pesquisa até 15 livros na API externa Open Library.',
+                    description: 'Pesquisa até 15 livros na Open Library.',
                     parameters: [
                         {
                             name: 'pesquisa',
@@ -396,6 +385,30 @@ O chat é testado separadamente das rotas REST.
                             example: 'Harry Potter'
                         }
                     ]
+                }
+            )
+        },
+
+        '/api/openlibrary/importar': {
+            post: operacao(
+                'Open Library', 'Importar livro',
+                [201, 400, 401, 403, 404, 409, 422, 429, 500, 502, 504],
+                {
+                    description: 'Importa um livro pelo ISBN. Apenas administradores.',
+                    requestBody: body({
+                        isbn: {
+                            type: 'string',
+                            pattern: '^97[89][0-9]{10}$'
+                        },
+                        generos: {
+                            type: 'array',
+                            minItems: 1,
+                            items: id
+                        }
+                    }, ['isbn', 'generos'], {
+                        isbn: '9780140328721',
+                        generos: [1]
+                    })
                 }
             )
         },
@@ -488,11 +501,7 @@ O chat é testado separadamente das rotas REST.
                 [200, 400, 401, 500],
                 {
                     parameters: [
-                        {
-                            name: 'id_livro',
-                            in: 'query',
-                            schema: id
-                        }
+                        filtro('id_livro', id, 'ID do livro')
                     ]
                 }
             ),
@@ -541,11 +550,7 @@ O chat é testado separadamente das rotas REST.
                 [200, 400, 401, 500],
                 {
                     parameters: [
-                        {
-                            name: 'estado',
-                            in: 'query',
-                            schema: estadoLeitura
-                        }
+                        filtro('estado', estadoLeitura, 'Estado de leitura')
                     ]
                 }
             ),
@@ -740,12 +745,7 @@ O chat é testado separadamente das rotas REST.
                 [200, 400, 401, 500],
                 {
                     parameters: [
-                        {
-                            name: 'id_clube',
-                            in: 'query',
-                            schema: id,
-                            description: 'Filtrar sessões pelo clube'
-                        }
+                        filtro('id_clube', id, 'ID do clube')
                     ]
                 }
             ),
