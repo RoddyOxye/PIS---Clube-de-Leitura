@@ -184,3 +184,19 @@
         text-align: left;
     }
 }
+
+.generos-livro {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.etiqueta-genero {
+    display: inline-block;
+    background-color: #e5ece2;
+    color: #355745;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+}

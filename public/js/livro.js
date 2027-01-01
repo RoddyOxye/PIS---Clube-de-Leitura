@@ -52,12 +52,7 @@ async function carregarPagina() {
             idLivro = id;
 
             await Promise.all([
-                consultar(`/api/livros/${id}`)
-                    .then(livro => {
-                        isbnLivro = livro.isbn;
-                        mostrarDetalhes(livro, false);
-                    }),
-
+                carregarLivroLocal(id),
                 carregarEstadoBiblioteca()
             ]);
         }
@@ -120,6 +115,97 @@ function mostrarCampo(id, valor) {
     document.getElementById(id).textContent = valor ?? '';
 }
 
+async function carregarLivroLocal(id) {
+    const livro = await consultar(`/api/livros/${id}`);
+
+    isbnLivro = livro.isbn;
+
+    mostrarDetalhes(livro, false);
+
+    completarInformacoesLocais(livro);
+}
+
+function obterGeneros(livro) {
+    return (livro.generos || [])
+        .map(genero =>
+            typeof genero === 'string'
+                ? genero
+                : genero.nome
+        )
+        .filter(genero =>
+            typeof genero === 'string' &&
+            genero.trim() &&
+            genero.trim().toLowerCase() !== 'por classificar'
+        );
+}
+
+async function completarInformacoesLocais(livro) {
+    const generos = obterGeneros(livro);
+
+    if (livro.sinopse?.trim() &&
+        generos.length &&
+        livro.numero_paginas) {
+        return;
+    }
+
+    if (!/^97[89]\d{10}$/.test(livro.isbn)) {
+        return;
+    }
+
+    const estado = document.getElementById('estado-detalhes');
+
+    estado.textContent = 'A carregar informações adicionais...';
+
+    try {
+        const livros = await pesquisarOpenLibrary(livro.isbn);
+
+        const externo = livros.find(
+            item => item.isbn === livro.isbn
+        );
+
+        if (!externo) {
+            estado.textContent = '';
+            return;
+        }
+
+        if (!livro.sinopse?.trim() && externo.sinopse) {
+            document.getElementById('sinopse').textContent =
+                externo.sinopse;
+        }
+
+        if (!generos.length) {
+            mostrarGeneros(obterGeneros(externo));
+        }
+
+        if (!livro.numero_paginas && externo.numero_paginas) {
+            mostrarCampo('paginas', externo.numero_paginas);
+        }
+
+        estado.textContent = '';
+
+    } catch (erro) {
+        estado.textContent =
+            'Não foi possível carregar as informações adicionais.';
+    }
+}
+
+function mostrarGeneros(generos) {
+    const container = document.getElementById('generos');
+
+    container.replaceChildren();
+
+    generos.forEach(genero => {
+        const etiqueta = document.createElement('span');
+
+        etiqueta.className = 'etiqueta-genero';
+        etiqueta.textContent = genero;
+
+        container.appendChild(etiqueta);
+    });
+
+    container.hidden = generos.length === 0;
+}
+
 function mostrarDetalhes(livro, externo) {
     document.getElementById('capa-detalhes')
         .replaceChildren(criarCapa(livro));
@@ -134,12 +220,7 @@ function mostrarDetalhes(livro, externo) {
     document.getElementById('autores').textContent =
         autores.join(', ');
 
-    const generos = (livro.generos || []).map(genero =>
-        typeof genero === 'string' ? genero : genero.nome
-    );
-
-    document.getElementById('generos').textContent =
-        generos.join(' · ');
+    mostrarGeneros(obterGeneros(livro));
 
     mostrarCampo('ano', livro.ano_publicacao);
     mostrarCampo('paginas', livro.numero_paginas);
@@ -149,10 +230,9 @@ function mostrarDetalhes(livro, externo) {
         externo ? 'Primeira publicação' : 'Ano de publicação';
 
     document.getElementById('sinopse').textContent =
-        livro.sinopse || '';
+        livro.sinopse?.trim() || 'Sinopse indisponível.';
 
-    document.getElementById('seccao-sinopse').hidden =
-        !livro.sinopse;
+    document.getElementById('seccao-sinopse').hidden = false;
 
     document.getElementById('estado-detalhes').textContent = '';
 
