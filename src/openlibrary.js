@@ -13,11 +13,18 @@ async function consultarOpenLibrary(url) {
         return guardado.dados;
     }
 
-    if (Date.now() - ultimaPesquisa < 1000) {
-        throw criarErro(429, 'Aguarda um instante antes de tentar novamente.');
+    const agora = Date.now();
+    const espera = Math.max( 0, ultimaPesquisa + 1000 - agora);
+
+    if (espera > 3000) {
+        throw criarErro(429, 'Demasiados pedidos. Tenta novamente.');
     }
 
-    ultimaPesquisa = Date.now();
+    ultimaPesquisa = agora + espera;
+
+    if (espera > 0) {
+        await new Promise(resolve => setTimeout(resolve, espera));
+    }
 
     try {
         const contacto = process.env.OPEN_LIBRARY_EMAIL;
@@ -86,6 +93,44 @@ function devolverLivro(res, livro) {
     });
 }
 
+async function completarDetalhes(livro) {
+    const parametros = new URLSearchParams({
+        bibkeys: `ISBN:${livro.isbn}`,
+        jscmd: 'data',
+        format: 'json'
+    });
+
+    const dadosEdicao = await consultarOpenLibrary(
+        `https://openlibrary.org/api/books?${parametros}`
+    ).catch(() => null);
+
+    const edicao = dadosEdicao?.[`ISBN:${livro.isbn}`];
+
+    livro.numero_paginas = edicao?.number_of_pages || null;
+
+    livro.generos = (edicao?.subjects || [])
+        .map(tema => tema.name)
+        .filter(Boolean)
+        .slice(0, 4);
+
+    livro.sinopse = null;
+
+    if (/^\/works\/OL\d+W$/.test(livro.id_openlibrary)) {
+        const obra = await consultarOpenLibrary(
+            `https://openlibrary.org${livro.id_openlibrary}.json`
+        ).catch(() => null);
+
+        livro.sinopse =
+            typeof obra?.description === 'string'
+                ? obra.description
+                : obra?.description?.value || null;
+
+        if (!livro.generos.length) {
+            livro.generos = (obra?.subjects || []).slice(0, 4);
+        }
+    }
+}
+
 router.get('/', autenticar, async (req, res) => {
     const pesquisa = req.query.pesquisa;
 
@@ -141,6 +186,14 @@ router.get('/', autenticar, async (req, res) => {
                     : null
             };
         });
+
+        if (/^97[89]\d{10}$/.test(isbnPesquisa)) {
+            const livro = livros.find(item => item.isbn === isbnPesquisa);
+
+            if (livro) {
+                await completarDetalhes(livro);
+            }
+        }
 
         res.json(livros);
 

@@ -1,80 +1,72 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Livros | Clube de Leitura</title>
+        <title>Livros | Clube de Leitura</title>
 
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/header.css">
-    <link rel="stylesheet" href="css/inicio.css">
-    <link rel="stylesheet" href="css/livros.css">
+        <link rel="stylesheet" href="css/style.css">
+        <link rel="stylesheet" href="css/header.css">
+        <link rel="stylesheet" href="css/inicio.css">
+        <link rel="stylesheet" href="css/livros.css">
 
-    <script src="js/sessao.js" defer></script>
-    <script src="js/header.js" defer></script>
-    <script src="js/livros-ui.js" defer></script>
-    <script src="js/livros.js" defer></script>
-</head>
-<body>
+        <script src="js/sessao.js" defer></script>
+        <script src="js/header.js" defer></script>
+        <script src="js/livros-ui.js" defer></script>
+        <script src="js/livros.js" defer></script>
+    </head>
+    <body>
 
-    <header id="header" hidden></header>
+        <header id="header" hidden></header>
 
-    <main>
-        <p id="estado" role="status">A verificar sessão...</p>
+        <main>
+            <p id="estado" role="status">A verificar sessão...</p>
 
-        <div id="conteudo" hidden>
+            <div id="conteudo" hidden>
 
-            <h1>Explorar livros</h1>
+                <h1>Explorar livros</h1>
 
-            <form id="form-filtros" class="filtros">
+                <form id="form-filtros" class="filtros">
 
-                <input
-                    type="search"
-                    id="pesquisa"
-                    placeholder="Pesquisar por título, autor ou ISBN"
-                    aria-label="Pesquisar livros"
-                    maxlength="255"
-                >
+                    <input
+                        type="search"
+                        id="pesquisa"
+                        placeholder="Pesquisar por título, autor ou ISBN"
+                        aria-label="Pesquisar livros"
+                        maxlength="255"
+                    >
 
-                <select id="genero" aria-label="Filtrar por género">
-                    <option value="">Todos os géneros</option>
-                </select>
+                    <select id="genero" aria-label="Filtrar por género">
+                        <option value="">Todos os géneros</option>
+                    </select>
 
-                <select id="autor" aria-label="Filtrar por autor">
-                    <option value="">Todos os autores</option>
-                </select>
+                    <select id="autor" aria-label="Filtrar por autor">
+                        <option value="">Todos os autores</option>
+                    </select>
 
-                <button type="button" id="btn-limpar">
-                    Limpar filtros
-                </button>
+                    <button type="button" id="btn-limpar">
+                        Limpar filtros
+                    </button>
 
-            </form>
+                </form>
 
-            <p id="estado-filtros" role="status"></p>
+                <p id="estado-filtros" role="status"></p>
 
-            <section class="seccao">
-                <h2 id="titulo-resultados">Recomendações de leitura</h2>
+                <section class="seccao">
 
-                <p id="total-livros" role="status"></p>
+                    <h2 id="titulo-resultados">
+                        Recomendações de leitura
+                    </h2>
 
-                <div id="livros" class="lista-livros"></div>
-            </section>
+                    <p id="total-livros" role="status"></p>
 
-            <section id="seccao-externa" class="seccao" hidden>
-                <h2>Mais resultados</h2>
+                    <div id="livros" class="lista-livros"></div>
 
-                <p id="estado-externo" role="status"></p>
+                </section>
 
-                <div id="livros-externos" class="lista-livros"></div>
+            </div>
+        </main>
 
-                <p class="fonte-resultados">
-                    Resultados fornecidos pela Open Library.
-                </p>
-            </section>
-
-        </div>
-    </main>
-
-</body>
+    </body>
 </html>

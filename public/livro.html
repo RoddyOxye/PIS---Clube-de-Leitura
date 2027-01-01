@@ -20,10 +20,10 @@
 
     <header id="header" hidden></header>
 
-    <main>
+    <main class="pagina-livro">
 
         <a href="livros.html" class="voltar">
-            ← Voltar ao catálogo
+            ← Voltar aos livros
         </a>
 
         <p id="estado" role="status">A carregar livro...</p>
@@ -36,16 +36,38 @@
 
                 <h1 id="titulo"></h1>
 
-                <p id="autores"></p>
-                <p id="generos"></p>
-                <p id="isbn"></p>
-                <p id="ano"></p>
-                <p id="paginas"></p>
+                <p id="autores" class="autores-livro"></p>
+
+                <p id="generos" class="generos-livro"></p>
+
+                <div class="metadados">
+
+                    <div id="campo-ano">
+                        <span>Ano de publicação</span>
+                        <strong id="ano"></strong>
+                    </div>
+
+                    <div id="campo-paginas">
+                        <span>Número de páginas</span>
+                        <strong id="paginas"></strong>
+                    </div>
+
+                    <div id="campo-isbn">
+                        <span>ISBN da edição</span>
+                        <strong id="isbn"></strong>
+                    </div>
+
+                </div>
+
                 <p id="classificacao"></p>
 
+                <p id="estado-detalhes" role="status"></p>
+
+            </div>
+
+            <div id="seccao-sinopse" class="sinopse-livro" hidden>
                 <h2>Sinopse</h2>
                 <p id="sinopse"></p>
-
             </div>
 
         </section>
