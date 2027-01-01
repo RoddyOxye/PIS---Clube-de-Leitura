@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/header.css">
     <link rel="stylesheet" href="css/inicio.css">
     <link rel="stylesheet" href="css/livros.css">
+    <link rel="stylesheet" href="css/livro.css">
 
     <script src="js/sessao.js" defer></script>
     <script src="js/header.js" defer></script>
@@ -62,6 +63,47 @@
                 <p id="classificacao"></p>
 
                 <p id="estado-detalhes" role="status"></p>
+
+                <div class="biblioteca-livro">
+
+                    <h2>A minha biblioteca</h2>
+
+                    <fieldset id="controlos-biblioteca" disabled>
+
+                        <label for="estado-leitura">
+                            Estado de leitura
+                        </label>
+
+                        <select id="estado-leitura">
+                            <option value="" disabled>
+                                Selecionar estado
+                            </option>
+                            <option value="quero_ler">
+                                Quero ler
+                            </option>
+                            <option value="a_ler">
+                                A ler
+                            </option>
+                            <option value="lido">
+                                Lido
+                            </option>
+                        </select>
+
+                        <button
+                            type="button"
+                            id="btn-remover-biblioteca"
+                            hidden
+                        >
+                            Remover da biblioteca
+                        </button>
+
+                    </fieldset>
+
+                    <p id="estado-biblioteca" role="status">
+                        A consultar biblioteca...
+                    </p>
+
+                </div>
 
             </div>
 
