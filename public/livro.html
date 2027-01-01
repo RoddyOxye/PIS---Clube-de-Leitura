@@ -12,11 +12,13 @@
     <link rel="stylesheet" href="css/livros.css">
     <link rel="stylesheet" href="css/livro.css">
     <link rel="stylesheet" href="css/criticas.css">
+    <link rel="stylesheet" href="css/livro-listas.css">
 
     <script src="js/sessao.js" defer></script>
     <script src="js/header.js" defer></script>
     <script src="js/livros-ui.js" defer></script>
     <script src="js/criticas.js" defer></script>
+    <script src="js/livro-listas.js" defer></script>
     <script src="js/livro.js" defer></script>
 </head>
 <body>
@@ -47,84 +49,98 @@
 
                     </div>
 
-                    <div class="biblioteca-livro">
+                    <div class="acoes-livro-detalhes">
 
-                        <button
-                            type="button"
-                            id="btn-biblioteca"
-                            aria-expanded="false"
-                            aria-controls="menu-biblioteca"
-                            disabled
-                        >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M6 4h12v17l-6-4-6 4z"/>
-                            </svg>
-
-                            <span id="texto-biblioteca">
-                                Adicionar à biblioteca
-                            </span>
-
-                            <svg class="seta-menu" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="m6 9 6 6 6-6"/>
-                            </svg>
-                        </button>
-
-                        <div id="menu-biblioteca" hidden>
+                        <div class="biblioteca-livro">
 
                             <button
                                 type="button"
-                                class="opcao-biblioteca"
-                                data-estado="quero_ler"
-                                aria-pressed="false"
+                                id="btn-biblioteca"
+                                aria-expanded="false"
+                                aria-controls="menu-biblioteca"
+                                disabled
                             >
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M6 4h12v17l-6-4-6 4z"/>
                                 </svg>
-                                Quero ler
+
+                                <span id="texto-biblioteca">
+                                    Adicionar à biblioteca
+                                </span>
+
+                                <svg class="seta-menu" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6"/>
+                                </svg>
                             </button>
 
-                            <button
-                                type="button"
-                                class="opcao-biblioteca"
-                                data-estado="a_ler"
-                                aria-pressed="false"
-                            >
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M12 7c-3-3-6-3-10-2v14c4-1 7-1 10 2 3-3 6-3 10-2V5c-4-1-7-1-10 2z"/>
-                                    <path d="M12 7v14"/>
-                                </svg>
-                                A ler
-                            </button>
+                            <div id="menu-biblioteca" hidden>
 
-                            <button
-                                type="button"
-                                class="opcao-biblioteca"
-                                data-estado="lido"
-                                aria-pressed="false"
-                            >
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="9"/>
-                                    <path d="m8 12 3 3 5-6"/>
-                                </svg>
-                                Lido
-                            </button>
+                                <button
+                                    type="button"
+                                    class="opcao-biblioteca"
+                                    data-estado="quero_ler"
+                                    aria-pressed="false"
+                                >
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M6 4h12v17l-6-4-6 4z"/>
+                                    </svg>
 
-                            <button
-                                type="button"
-                                id="btn-remover-biblioteca"
-                                hidden
-                            >
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M3 6h18M9 6V3h6v3M5 6l1 14h12l1-14M10 10v6M14 10v6"/>
-                                </svg>
-                                Remover da biblioteca
-                            </button>
+                                    Quero ler
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="opcao-biblioteca"
+                                    data-estado="a_ler"
+                                    aria-pressed="false"
+                                >
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M12 7c-3-3-6-3-10-2v14c4-1 7-1 10 2 3-3 6-3 10-2V5c-4-1-7-1-10 2z"/>
+                                        <path d="M12 7v14"/>
+                                    </svg>
+
+                                    A ler
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="opcao-biblioteca"
+                                    data-estado="lido"
+                                    aria-pressed="false"
+                                >
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9"/>
+                                        <path d="m8 12 3 3 5-6"/>
+                                    </svg>
+
+                                    Lido
+                                </button>
+
+                                <button
+                                    type="button"
+                                    id="btn-remover-biblioteca"
+                                    hidden
+                                >
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M3 6h18M9 6V3h6v3M5 6l1 14h12l1-14M10 10v6M14 10v6"/>
+                                    </svg>
+
+                                    Remover da biblioteca
+                                </button>
+
+                            </div>
+
+                            <p id="estado-biblioteca" role="status">
+                                A consultar biblioteca...
+                            </p>
 
                         </div>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 6h12M4 12h9M4 18h9M18 10v8M14 14h8"/>
+                            </svg>
 
-                        <p id="estado-biblioteca" role="status">
-                            A consultar biblioteca...
-                        </p>
+                            Adicionar à lista
+                        </button>
 
                     </div>
 
@@ -150,6 +166,13 @@
                     </div>
 
                 </div>
+
+                <button type="button" id="btn-listas-livro" aria-haspopup="dialog" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 6h12M4 12h9M4 18h9M18 10v8M14 14h8"/>
+                    </svg>
+
+                    Adicionar à lista
 
                 <p id="estado-detalhes" role="status"></p>
 
@@ -257,6 +280,42 @@
         </section>
 
     </main>
+
+    <!-- Janela de seleção de listas -->
+
+    <dialog id="modal-listas-livro" aria-labelledby="titulo-modal-listas">
+
+        <div class="cabecalho-modal-listas">
+
+            <h2 id="titulo-modal-listas">Adicionar à lista</h2>
+
+            <button type="button" id="btn-fechar-listas" aria-label="Fechar">
+                ×
+            </button>
+
+        </div>
+
+        <p class="descricao-modal-listas">
+            Escolhe as listas onde queres guardar este livro.
+        </p>
+
+        <div id="opcoes-listas-livro"></div>
+
+        <p id="estado-listas-livro" role="status"></p>
+
+        <div class="rodape-modal-listas">
+
+            <a href="listas.html">
+                Gerir as minhas listas
+            </a>
+
+            <button type="button" id="btn-concluir-listas">
+                Concluir
+            </button>
+
+        </div>
+
+    </dialog>
 
 </body>
 </html>

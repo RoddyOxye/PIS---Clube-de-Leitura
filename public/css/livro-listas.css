@@ -1,0 +1,243 @@
+/* Botões da página de detalhes */
+
+.acoes-livro-detalhes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 215px;
+    max-width: 100%;
+    flex-shrink: 0;
+}
+
+.acoes-livro-detalhes .biblioteca-livro {
+    width: 100%;
+}
+
+#btn-listas-livro {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 250px;
+    max-width: 100%;
+    margin-top: 20px;
+    padding: 14px 20px;
+    background-color: #e5ece2;
+    color: #355745;
+    border: 1px solid #d5dfd1;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#btn-listas-livro:hover {
+    background-color: #d5e2d0;
+}
+
+#btn-listas-livro:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#btn-listas-livro svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Janela de seleção */
+
+#modal-listas-livro {
+    width: min(460px, calc(100% - 32px));
+    max-height: 85vh;
+    margin: auto;
+    padding: 28px;
+    border: none;
+    border-radius: 16px;
+    background-color: white;
+    color: #355745;
+    box-shadow: 0 15px 50px #00000025;
+    box-sizing: border-box;
+    overflow-y: auto;
+    text-align: left;
+}
+
+#modal-listas-livro::backdrop {
+    background-color: #00000065;
+}
+
+.cabecalho-modal-listas {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.cabecalho-modal-listas h2 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: 25px;
+    color: #355745;
+}
+
+#btn-fechar-listas {
+    background: transparent;
+    border: none;
+    color: #777;
+    font-size: 28px;
+    line-height: 1;
+    padding: 5px;
+    cursor: pointer;
+}
+
+#btn-fechar-listas:hover {
+    color: #355745;
+}
+
+.descricao-modal-listas {
+    margin: 10px 0 20px;
+    color: #777;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Listas disponíveis */
+
+#opcoes-listas-livro {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.opcao-lista-livro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background-color: #f5f7f3;
+    border: 1px solid #e4e9e1;
+    border-radius: 8px;
+}
+
+.nome-lista-livro {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    font-weight: 500;
+    color: #355745;
+}
+
+.btn-adicionar-lista {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border: 1px solid #355745;
+    border-radius: 6px;
+    background-color: white;
+    color: #355745;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-adicionar-lista:hover:not(:disabled) {
+    background-color: #355745;
+    color: white;
+}
+
+.btn-adicionar-lista:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.btn-adicionar-lista[data-adicionado="true"] {
+    background-color: #e0eadc;
+    border-color: transparent;
+    color: #355745;
+    opacity: 1;
+    cursor: default;
+}
+
+/* Mensagens */
+
+#estado-listas-livro {
+    margin: 15px 0;
+    color: #527a56;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#estado-listas-livro:empty {
+    display: none;
+}
+
+#estado-listas-livro.erro {
+    color: #a34a4a;
+}
+
+/* Rodapé */
+
+.rodape-modal-listas {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-top: 1px solid #e5e5e5;
+    padding-top: 18px;
+    margin-top: 20px;
+}
+
+.rodape-modal-listas a {
+    color: #355745;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.rodape-modal-listas a:hover {
+    text-decoration: underline;
+}
+
+#btn-concluir-listas {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 7px;
+    background-color: #355745;
+    color: white;
+    cursor: pointer;
+}
+
+#btn-concluir-listas:hover {
+    background-color: #294536;
+}
+
+/* Acessibilidade */
+
+#modal-listas-livro button:focus-visible,
+#modal-listas-livro a:focus-visible,
+#btn-listas-livro:focus-visible {
+    outline: 2px solid #527a56;
+    outline-offset: 3px;
+}
+
+/* Responsividade */
+
+@media (max-width: 650px) {
+    .acoes-livro-detalhes {
+        width: 250px;
+        margin-bottom: 15px;
+    }
+
+    #modal-listas-livro {
+        padding: 20px;
+    }
+}

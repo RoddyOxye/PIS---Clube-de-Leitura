@@ -57,6 +57,8 @@ async function carregarPagina() {
             ]);
         }
 
+        iniciarListasLivro();
+
         await iniciarCriticas(
             utilizador.id_utilizador,
             idLivro,
