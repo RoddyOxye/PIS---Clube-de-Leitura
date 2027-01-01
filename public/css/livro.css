@@ -1,71 +1,186 @@
-.biblioteca-livro {
-    margin-top: 25px;
-    padding: 20px;
-    background-color: #f0f3ed;
-    border-radius: 12px;
-}
-
-.biblioteca-livro h2 {
-    color: #355745;
-    font-family: Georgia, serif;
-    font-size: 22px;
-    margin-bottom: 15px;
-}
-
-#controlos-biblioteca {
-    border: none;
+.cabecalho-livro {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.titulo-livro {
+    flex: 1;
     min-width: 0;
+    overflow-wrap: anywhere;
 }
 
-#controlos-biblioteca label {
-    color: #355745;
+/* Botão da biblioteca */
+
+.biblioteca-livro {
+    position: relative;
+    flex-shrink: 0;
+    width: 215px;
+    max-width: 100%;
+}
+
+#btn-biblioteca {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 13px 15px;
+    background-color: #355745;
+    color: white;
+    border: none;
+    border-radius: 8px;
     font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    white-space: nowrap;
 }
 
-#estado-leitura {
+#btn-biblioteca:hover {
+    background-color: #294536;
+}
+
+#btn-biblioteca:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.biblioteca-livro svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+#btn-biblioteca .seta-menu {
+    width: 15px;
+    height: 15px;
+    margin-left: auto;
+    transition: transform 0.2s;
+}
+
+#btn-biblioteca[aria-expanded="true"] .seta-menu {
+    transform: rotate(180deg);
+}
+
+/* Menu */
+
+#menu-biblioteca {
+    position: absolute;
+    top: 50px;
+    right: 0;
+    width: 100%;
+    min-width: 215px;
+    padding: 6px;
+    background-color: white;
+    border: 1px solid #e0e5df;
+    border-radius: 10px;
+    box-shadow: 0 6px 25px #00000015;
+    z-index: 20;
+}
+
+#menu-biblioteca button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     width: 100%;
     padding: 12px;
-    background-color: white;
-    color: #355745;
-    border: 1px solid #cad6c9;
-    border-radius: 8px;
-    font-size: 15px;
-    cursor: pointer;
-}
-
-#estado-leitura:focus {
-    outline: 2px solid #355745;
-}
-
-#btn-remover-biblioteca {
-    padding: 10px;
-    border: 1px solid #b66b6b;
-    border-radius: 8px;
+    border: none;
+    border-radius: 6px;
     background-color: transparent;
-    color: #a34a4a;
+    color: #355745;
+    font-family: inherit;
     font-size: 14px;
+    text-align: left;
     cursor: pointer;
 }
 
-#btn-remover-biblioteca:hover {
+#menu-biblioteca button:hover {
+    background-color: #f0f3ed;
+}
+
+#menu-biblioteca .opcao-biblioteca[aria-pressed="true"] {
+    background-color: #e5ece2;
+    font-weight: 600;
+}
+
+.opcao-biblioteca[aria-pressed="true"]::after {
+    content: '✓';
+    margin-left: auto;
+    color: #355745;
+}
+
+/* Remover livro */
+
+#menu-biblioteca #btn-remover-biblioteca {
+    border-top: 1px solid #eee;
+    margin-top: 5px;
+    border-radius: 0 0 6px 6px;
+    color: #a34a4a;
+}
+
+#menu-biblioteca #btn-remover-biblioteca:hover {
     background-color: #f8e6e6;
 }
 
+/* Mensagens */
+
 #estado-biblioteca {
     color: #527a56;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.5;
-    margin-top: 15px;
+    text-align: right;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
 }
 
-#controlos-biblioteca:disabled {
-    opacity: 0.6;
+#estado-biblioteca:empty {
+    display: none;
 }
 
-#controlos-biblioteca:disabled select,
-#controlos-biblioteca:disabled button {
-    cursor: wait;
+#estado-biblioteca.erro {
+    color: #a34a4a;
+}
+
+/* Teclado */
+
+.biblioteca-livro button:focus-visible {
+    outline: 2px solid #527a56;
+    outline-offset: 3px;
+}
+
+/* Responsividade */
+
+@media (max-width: 900px) {
+    .cabecalho-livro {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 650px) {
+    .cabecalho-livro {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .biblioteca-livro {
+        position: relative;
+        flex-shrink: 0;
+        width: 250px;
+        max-width: 100%;
+    }
+
+    #menu-biblioteca {
+        min-width: 0;
+    }
+
+    #estado-biblioteca {
+        text-align: left;
+    }
 }

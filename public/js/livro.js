@@ -1,13 +1,15 @@
-const selectEstado = document.getElementById('estado-leitura');
-
-const controlosBiblioteca =
-    document.getElementById('controlos-biblioteca');
-
-const btnRemover =
-    document.getElementById('btn-remover-biblioteca');
-
-const estadoBiblioteca =
-    document.getElementById('estado-biblioteca');
+const biblioteca = document.querySelector('.biblioteca-livro');
+const btnBiblioteca = document.getElementById('btn-biblioteca');
+const menuBiblioteca = document.getElementById('menu-biblioteca');
+const textoBiblioteca = document.getElementById('texto-biblioteca');
+const btnRemover = document.getElementById('btn-remover-biblioteca');
+const estadoBiblioteca = document.getElementById('estado-biblioteca');
+const opcoesBiblioteca = document.querySelectorAll('.opcao-biblioteca');
+const estadosLeitura = {
+    quero_ler: 'Quero ler',
+    a_ler: 'A ler',
+    lido: 'Lido'
+};
 
 let idLivro = null;
 let isbnLivro = null;
@@ -158,8 +160,6 @@ function mostrarDetalhes(livro, externo) {
     document.title = `${livro.titulo} | Clube de Leitura`;
 }
 
-// Biblioteca pessoal
-
 async function carregarEstadoBiblioteca() {
     try {
         const livros = await consultar('/api/biblioteca');
@@ -176,21 +176,59 @@ async function carregarEstadoBiblioteca() {
 
         atualizarControlosBiblioteca();
 
-        estadoBiblioteca.textContent = estadoLeitura
-            ? 'Este livro está na tua biblioteca.'
-            : 'Escolhe um estado para adicionar o livro.';
+        mostrarMensagemBiblioteca(
+            estadoLeitura ? '✓ Na tua biblioteca' : ''
+        );
 
-        controlosBiblioteca.disabled = false;
+        btnBiblioteca.disabled = false;
 
     } catch (erro) {
-        estadoBiblioteca.textContent =
-            'Erro ao consultar a biblioteca. Atualiza a página.';
+        mostrarMensagemBiblioteca(
+            'Erro ao consultar a biblioteca. Atualiza a página.',
+            true
+        );
     }
 }
 
 function atualizarControlosBiblioteca() {
-    selectEstado.value = estadoLeitura;
+    textoBiblioteca.textContent =
+        estadosLeitura[estadoLeitura] ||
+        'Adicionar à biblioteca';
+
     btnRemover.hidden = !estadoLeitura;
+
+    opcoesBiblioteca.forEach(opcao => {
+        opcao.setAttribute(
+            'aria-pressed',
+            String(opcao.dataset.estado === estadoLeitura)
+        );
+    });
+}
+
+function mostrarMensagemBiblioteca(mensagem, erro = false) {
+    estadoBiblioteca.textContent = mensagem;
+
+    estadoBiblioteca.classList.toggle('erro', erro);
+}
+
+function alternarMenu() {
+    const aberto = menuBiblioteca.hidden;
+
+    menuBiblioteca.hidden = !aberto;
+
+    btnBiblioteca.setAttribute(
+        'aria-expanded',
+        String(aberto)
+    );
+}
+
+function fecharMenu() {
+    menuBiblioteca.hidden = true;
+
+    btnBiblioteca.setAttribute(
+        'aria-expanded',
+        'false'
+    );
 }
 
 async function enviarJSON(url, method, dados) {
@@ -208,7 +246,8 @@ async function lerResposta(resposta) {
 
     if (!resposta.ok) {
         throw new Error(
-            dados.mensagem || 'Não foi possível realizar a operação.'
+            dados.mensagem ||
+            'Não foi possível realizar a operação.'
         );
     }
 
@@ -239,16 +278,22 @@ async function importarLivro() {
     return idLivro;
 }
 
-async function guardarEstadoLeitura() {
-    const novoEstado = selectEstado.value;
+async function guardarEstadoLeitura(novoEstado) {
+    fecharMenu();
 
-    if (!novoEstado || novoEstado === estadoLeitura) {
+    if (btnBiblioteca.disabled) return;
+
+    if (!estadosLeitura[novoEstado] ||
+        novoEstado === estadoLeitura) {
+        btnBiblioteca.focus();
         return;
     }
 
-    controlosBiblioteca.disabled = true;
+    btnBiblioteca.disabled = true;
 
-    estadoBiblioteca.textContent = 'A guardar...';
+    textoBiblioteca.textContent = 'A guardar...';
+
+    mostrarMensagemBiblioteca('');
 
     try {
         const id = await importarLivro();
@@ -296,26 +341,35 @@ async function guardarEstadoLeitura() {
 
         estadoLeitura = novoEstado;
 
-        estadoBiblioteca.textContent =
-            'Estado de leitura guardado com sucesso!';
+        mostrarMensagemBiblioteca('✓ Na tua biblioteca');
 
     } catch (erro) {
-        estadoBiblioteca.textContent = erro.message;
+        mostrarMensagemBiblioteca(erro.message, true);
 
     } finally {
         atualizarControlosBiblioteca();
-        controlosBiblioteca.disabled = false;
+
+        btnBiblioteca.disabled = false;
+
+        if (document.activeElement === document.body) {
+            btnBiblioteca.focus();
+        }
     }
 }
 
 async function removerDaBiblioteca() {
-    if (!idLivro || !estadoLeitura) {
+    fecharMenu();
+
+    if (btnBiblioteca.disabled ||
+        !idLivro || !estadoLeitura) {
         return;
     }
 
-    controlosBiblioteca.disabled = true;
+    btnBiblioteca.disabled = true;
 
-    estadoBiblioteca.textContent = 'A remover livro...';
+    textoBiblioteca.textContent = 'A remover...';
+
+    mostrarMensagemBiblioteca('');
 
     try {
         const resposta = await pedidoAPI(
@@ -329,29 +383,52 @@ async function removerDaBiblioteca() {
 
         estadoLeitura = '';
 
-        estadoBiblioteca.textContent =
-            'Livro removido da biblioteca.';
+        mostrarMensagemBiblioteca(
+            'Livro removido da biblioteca.'
+        );
 
     } catch (erro) {
-        estadoBiblioteca.textContent = erro.message;
+        mostrarMensagemBiblioteca(erro.message, true);
 
     } finally {
         atualizarControlosBiblioteca();
-        controlosBiblioteca.disabled = false;
+
+        btnBiblioteca.disabled = false;
+
+        if (document.activeElement === document.body) {
+            btnBiblioteca.focus();
+        }
     }
 }
 
-// Eventos
-
-selectEstado.addEventListener(
-    'change',
-    guardarEstadoLeitura
+btnBiblioteca.addEventListener(
+    'click',
+    alternarMenu
 );
+
+opcoesBiblioteca.forEach(opcao => {
+    opcao.addEventListener('click', () => {
+        guardarEstadoLeitura(opcao.dataset.estado);
+    });
+});
 
 btnRemover.addEventListener(
     'click',
     removerDaBiblioteca
 );
+
+document.addEventListener('click', event => {
+    if (!biblioteca.contains(event.target)) {
+        fecharMenu();
+    }
+});
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menuBiblioteca.hidden) {
+        fecharMenu();
+        btnBiblioteca.focus();
+    }
+});
 
 window.addEventListener('pageshow', event => {
     if (event.persisted) {

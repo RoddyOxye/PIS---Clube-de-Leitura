@@ -35,9 +35,98 @@
 
             <div class="informacao-livro">
 
-                <h1 id="titulo"></h1>
+                <div class="cabecalho-livro">
 
-                <p id="autores" class="autores-livro"></p>
+                    <div class="titulo-livro">
+
+                        <h1 id="titulo"></h1>
+
+                        <p id="autores" class="autores-livro"></p>
+
+                    </div>
+
+                    <div class="biblioteca-livro">
+
+                        <button
+                            type="button"
+                            id="btn-biblioteca"
+                            aria-expanded="false"
+                            aria-controls="menu-biblioteca"
+                            disabled
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 4h12v17l-6-4-6 4z"/>
+                            </svg>
+
+                            <span id="texto-biblioteca">
+                                Adicionar à biblioteca
+                            </span>
+
+                            <svg class="seta-menu" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </button>
+
+                        <div id="menu-biblioteca" hidden>
+
+                            <button
+                                type="button"
+                                class="opcao-biblioteca"
+                                data-estado="quero_ler"
+                                aria-pressed="false"
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M6 4h12v17l-6-4-6 4z"/>
+                                </svg>
+                                Quero ler
+                            </button>
+
+                            <button
+                                type="button"
+                                class="opcao-biblioteca"
+                                data-estado="a_ler"
+                                aria-pressed="false"
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 7c-3-3-6-3-10-2v14c4-1 7-1 10 2 3-3 6-3 10-2V5c-4-1-7-1-10 2z"/>
+                                    <path d="M12 7v14"/>
+                                </svg>
+                                A ler
+                            </button>
+
+                            <button
+                                type="button"
+                                class="opcao-biblioteca"
+                                data-estado="lido"
+                                aria-pressed="false"
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="m8 12 3 3 5-6"/>
+                                </svg>
+                                Lido
+                            </button>
+
+                            <button
+                                type="button"
+                                id="btn-remover-biblioteca"
+                                hidden
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 6h18M9 6V3h6v3M5 6l1 14h12l1-14M10 10v6M14 10v6"/>
+                                </svg>
+                                Remover da biblioteca
+                            </button>
+
+                        </div>
+
+                        <p id="estado-biblioteca" role="status">
+                            A consultar biblioteca...
+                        </p>
+
+                    </div>
+
+                </div>
 
                 <p id="generos" class="generos-livro"></p>
 
@@ -63,47 +152,6 @@
                 <p id="classificacao"></p>
 
                 <p id="estado-detalhes" role="status"></p>
-
-                <div class="biblioteca-livro">
-
-                    <h2>A minha biblioteca</h2>
-
-                    <fieldset id="controlos-biblioteca" disabled>
-
-                        <label for="estado-leitura">
-                            Estado de leitura
-                        </label>
-
-                        <select id="estado-leitura">
-                            <option value="" disabled>
-                                Selecionar estado
-                            </option>
-                            <option value="quero_ler">
-                                Quero ler
-                            </option>
-                            <option value="a_ler">
-                                A ler
-                            </option>
-                            <option value="lido">
-                                Lido
-                            </option>
-                        </select>
-
-                        <button
-                            type="button"
-                            id="btn-remover-biblioteca"
-                            hidden
-                        >
-                            Remover da biblioteca
-                        </button>
-
-                    </fieldset>
-
-                    <p id="estado-biblioteca" role="status">
-                        A consultar biblioteca...
-                    </p>
-
-                </div>
 
             </div>
 
