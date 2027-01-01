@@ -1,0 +1,201 @@
+.pagina-biblioteca {
+    min-height: auto;
+    display: block;
+    text-align: left;
+}
+
+.pagina-biblioteca #conteudo {
+    width: 100%;
+}
+
+/* Cabeçalho da biblioteca */
+
+.cabecalho-biblioteca {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.cabecalho-biblioteca h1 {
+    font-family: Georgia, serif;
+    font-size: 32px;
+    margin: 0;
+    color: #355745;
+}
+
+.btn-explorar {
+    display: inline-block;
+    background-color: #355745;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.btn-explorar:hover {
+    background-color: #294536;
+}
+
+/* Filtros */
+
+.filtros-biblioteca {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 18px;
+    background-color: white;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.separadores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.separador {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 15px;
+    background-color: transparent;
+    color: #355745;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.separador:hover {
+    background-color: #f0f3ed;
+}
+
+.separador.ativo {
+    background-color: #355745;
+    color: white;
+}
+
+.separador span {
+    display: inline-block;
+    min-width: 24px;
+    padding: 3px 6px;
+    background-color: #e5ece2;
+    color: #355745;
+    border-radius: 12px;
+    font-size: 11px;
+    text-align: center;
+}
+
+.separador.ativo span {
+    background-color: #ffffff25;
+    color: white;
+}
+
+/* Pesquisa */
+
+#pesquisa {
+    flex: 1;
+    min-width: 220px;
+    max-width: 300px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: white;
+    font-size: 14px;
+}
+
+#pesquisa:focus {
+    outline: 2px solid #355745;
+}
+
+#total-resultados {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+/* Cartões */
+
+.pagina-biblioteca .livro {
+    text-align: center;
+}
+
+.estado-livro {
+    align-self: center;
+    display: inline-block;
+    padding: 6px 12px;
+    margin: 12px 0 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Quero ler */
+
+.estado-livro.quero_ler {
+    background-color: #f5ead6;
+    color: #967036;
+}
+
+/* A ler */
+
+.estado-livro.a_ler {
+    background-color: #e0eae4;
+    color: #355745;
+}
+
+/* Lido */
+
+.estado-livro.lido {
+    background-color: #e4ecf7;
+    color: #46668d;
+}
+
+.separador:focus-visible,
+.btn-explorar:focus-visible {
+    outline: 2px solid #527a56;
+    outline-offset: 3px;
+}
+
+/* Responsividade */
+
+@media (max-width: 900px) {
+    #pesquisa {
+        max-width: none;
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .cabecalho-biblioteca {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .cabecalho-biblioteca h1 {
+        font-size: 27px;
+    }
+
+    .separadores {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        width: 100%;
+    }
+
+    .separador {
+        justify-content: space-between;
+        padding: 10px;
+    }
+
+    #pesquisa {
+        min-width: 0;
+    }
+}

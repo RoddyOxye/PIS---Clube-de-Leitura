@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Biblioteca | Clube de Leitura</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/inicio.css">
+    <link rel="stylesheet" href="css/biblioteca.css">
+
+    <script src="js/sessao.js" defer></script>
+    <script src="js/header.js" defer></script>
+    <script src="js/livros-ui.js" defer></script>
+    <script src="js/biblioteca.js" defer></script>
+</head>
+<body>
+
+    <header id="header" hidden></header>
+
+    <main class="pagina-biblioteca">
+
+        <p id="estado" role="status">
+            A verificar sessão...
+        </p>
+
+        <div id="conteudo" hidden>
+
+            <div class="cabecalho-biblioteca">
+
+                <h1>A minha biblioteca</h1>
+
+                <a href="livros.html" class="btn-explorar">
+                    Explorar livros
+                </a>
+
+            </div>
+
+            <div class="filtros-biblioteca">
+
+                <div class="separadores">
+
+                    <button
+                        type="button"
+                        class="separador ativo"
+                        data-estado=""
+                        aria-pressed="true"
+                    >
+                        Todos
+                        <span id="total-todos">0</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="separador"
+                        data-estado="quero_ler"
+                        aria-pressed="false"
+                    >
+                        Quero ler
+                        <span id="total-quero-ler">0</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="separador"
+                        data-estado="a_ler"
+                        aria-pressed="false"
+                    >
+                        A ler
+                        <span id="total-a-ler">0</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="separador"
+                        data-estado="lido"
+                        aria-pressed="false"
+                    >
+                        Lidos
+                        <span id="total-lidos">0</span>
+                    </button>
+
+                </div>
+
+                <input
+                    type="search"
+                    id="pesquisa"
+                    placeholder="Pesquisar na biblioteca..."
+                    aria-label="Pesquisar por título ou ISBN"
+                >
+
+            </div>
+
+            <p id="total-resultados" role="status"></p>
+
+            <div id="livros" class="lista-livros"></div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

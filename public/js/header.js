@@ -7,7 +7,7 @@ function carregarHeader(utilizador) {
     const paginas = [
         { nome: 'Início', url: 'index.html', disponivel: true },
         { nome: 'Livros', url: 'livros.html', disponivel: true },
-        { nome: 'Biblioteca', url: 'biblioteca.html', disponivel: false },
+        { nome: 'Biblioteca', url: 'biblioteca.html', disponivel: true },
         { nome: 'Listas', url: 'listas.html', disponivel: false },
         { nome: 'Clubes', url: 'clubes.html', disponivel: false },
         { nome: 'Sessões', url: 'sessoes.html', disponivel: false },
