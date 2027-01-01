@@ -1,0 +1,382 @@
+.pagina-clubes {
+    display: block;
+    min-height: auto;
+    text-align: left;
+}
+
+.pagina-clubes #conteudo {
+    width: 100%;
+}
+
+/* Cabeçalho */
+
+.cabecalho-clubes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.cabecalho-clubes h1 {
+    font-family: Georgia, serif;
+    font-size: 32px;
+    color: #355745;
+    margin: 0;
+}
+
+/* Botões principais */
+
+#btn-novo-clube,
+#btn-guardar-clube,
+#btn-pesquisar-livro,
+.btn-aderir-clube {
+    background-color: #355745;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#btn-novo-clube:hover,
+#btn-guardar-clube:hover,
+#btn-pesquisar-livro:hover,
+.btn-aderir-clube:hover {
+    background-color: #294536;
+}
+
+/* Pesquisa e filtros */
+
+.filtros-clubes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background-color: white;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+#pesquisa-clubes {
+    flex: 1;
+    min-width: 180px;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.separadores-clubes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filtro-clube {
+    background-color: #e5ece2;
+    color: #355745;
+    border: none;
+    padding: 12px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.filtro-clube.ativo {
+    background-color: #355745;
+    color: white;
+}
+
+/* Formulário */
+
+#form-clube {
+    background-color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+#campos-clube {
+    border: none;
+    min-width: 0;
+}
+
+#titulo-form-clube {
+    font-family: Georgia, serif;
+    color: #355745;
+    font-size: 24px;
+}
+
+#form-clube label {
+    display: block;
+    color: #355745;
+    font-size: 14px;
+    margin: 18px 0 8px;
+}
+
+#form-clube input,
+#form-clube select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: white;
+    font-size: 14px;
+}
+
+.pesquisa-livro-clube {
+    display: flex;
+    gap: 10px;
+}
+
+.pesquisa-livro-clube input {
+    flex: 1;
+    min-width: 0;
+}
+
+.acoes-form-clube {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+#btn-cancelar-clube,
+.btn-editar-clube {
+    background-color: transparent;
+    color: #355745;
+    border: 1px solid #355745;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#btn-cancelar-clube:hover,
+.btn-editar-clube:hover {
+    background-color: #e5ece2;
+}
+
+/* Grelha de clubes */
+
+.lista-clubes {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill, minmax(min(100%, 290px), 1fr)
+    );
+    gap: 22px;
+    align-items: start;
+}
+
+.cartao-clube {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background-color: white;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 3px 12px #0000000a;
+    min-width: 0;
+}
+
+.cartao-clube h2 {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    color: #355745;
+    overflow-wrap: anywhere;
+}
+
+/* Informações do clube */
+
+.info-clube {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.total-membros {
+    color: #777;
+    font-size: 14px;
+}
+
+.etiqueta-clube {
+    background-color: #e5ece2;
+    color: #355745;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+}
+
+/* Livro atual */
+
+.livro-atual-clube {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-height: 115px;
+    padding: 14px;
+    background-color: #f0f3ed;
+    border-radius: 10px;
+}
+
+.livro-atual-clube .capa-livro {
+    width: 55px;
+    flex-shrink: 0;
+    font-size: 11px;
+    text-align: center;
+}
+
+.info-livro-clube {
+    min-width: 0;
+}
+
+.info-livro-clube span {
+    display: block;
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.info-livro-clube a,
+.info-livro-clube p {
+    color: #355745;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.info-livro-clube a:hover {
+    text-decoration: underline;
+}
+
+/* Membros */
+
+.membros-clube {
+    border-top: 1px solid #e5e5e5;
+    padding: 14px 0 0;
+}
+
+.membros-clube summary {
+    color: #355745;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.lista-membros-clube {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+    margin-top: 14px;
+}
+
+.lista-membros-clube li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px;
+    background-color: #f5f7f3;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #355745;
+    overflow-wrap: anywhere;
+}
+
+/* Ações */
+
+.acoes-clube {
+    display: flex;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.acoes-clube button {
+    flex: 1;
+    font-size: 13px;
+}
+
+.btn-sair-clube,
+.btn-eliminar-clube {
+    background-color: transparent;
+    border: 1px solid #b66b6b;
+    color: #a34a4a;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn-sair-clube:hover,
+.btn-eliminar-clube:hover {
+    background-color: #f8e6e6;
+}
+
+/* Mensagens */
+
+#estado-clubes,
+#estado-pesquisa-livro {
+    color: #527a56;
+    font-size: 14px;
+    margin: 15px 0;
+    line-height: 1.5;
+}
+
+#estado-clubes:empty,
+#estado-pesquisa-livro:empty {
+    display: none;
+}
+
+#estado-clubes.erro,
+#estado-pesquisa-livro.erro {
+    color: #a34a4a;
+}
+
+.pagina-clubes button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.pagina-clubes button:focus-visible,
+.pagina-clubes input:focus-visible,
+.pagina-clubes select:focus-visible {
+    outline: 2px solid #527a56;
+    outline-offset: 3px;
+}
+
+/* Responsividade */
+
+@media (max-width: 650px) {
+    .cabecalho-clubes {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .cabecalho-clubes h1 {
+        font-size: 27px;
+    }
+
+    #pesquisa-clubes {
+        width: 100%;
+    }
+
+    .pesquisa-livro-clube {
+        flex-direction: column;
+    }
+
+    .lista-clubes {
+        grid-template-columns: 1fr;
+    }
+
+    #form-clube {
+        padding: 18px;
+    }
+}

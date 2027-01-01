@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Clubes | Clube de Leitura</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/inicio.css">
+    <link rel="stylesheet" href="css/clubes.css">
+
+    <script src="js/sessao.js" defer></script>
+    <script src="js/header.js" defer></script>
+    <script src="js/livros-ui.js" defer></script>
+    <script src="js/clubes.js" defer></script>
+</head>
+<body>
+
+    <header id="header" hidden></header>
+
+    <main class="pagina-clubes">
+
+        <p id="estado" role="status">A verificar sessão...</p>
+
+        <div id="conteudo" hidden>
+
+            <div class="cabecalho-clubes">
+
+                <h1>Clubes de leitura</h1>
+
+                <button type="button" id="btn-novo-clube" disabled>
+                    + Criar clube
+                </button>
+
+            </div>
+
+            <div class="filtros-clubes">
+
+                <input
+                    type="search"
+                    id="pesquisa-clubes"
+                    placeholder="Pesquisar clubes..."
+                    aria-label="Pesquisar clubes"
+                >
+
+                <div class="separadores-clubes">
+
+                    <button
+                        type="button"
+                        class="filtro-clube ativo"
+                        data-filtro="todos"
+                        aria-pressed="true"
+                    >
+                        Todos os clubes
+                    </button>
+
+                    <button
+                        type="button"
+                        class="filtro-clube"
+                        data-filtro="meus"
+                        aria-pressed="false"
+                    >
+                        Os meus clubes
+                    </button>
+
+                </div>
+
+            </div>
+
+            <p id="estado-clubes" role="status"></p>
+
+            <form id="form-clube" hidden>
+
+                <fieldset id="campos-clube">
+
+                    <h2 id="titulo-form-clube">
+                        Criar clube
+                    </h2>
+
+                    <label for="nome-clube">
+                        Nome do clube
+                    </label>
+
+                    <input
+                        type="text"
+                        id="nome-clube"
+                        placeholder="Ex.: Entre Páginas"
+                        maxlength="150"
+                        required
+                    >
+
+                    <label for="pesquisa-livro-clube">
+                        Livro atual (opcional)
+                    </label>
+
+                    <div class="pesquisa-livro-clube">
+
+                        <input
+                            type="search"
+                            id="pesquisa-livro-clube"
+                            placeholder="Pesquisar na Open Library..."
+                            maxlength="255"
+                        >
+
+                        <button type="button" id="btn-pesquisar-livro">
+                            Pesquisar
+                        </button>
+
+                    </div>
+
+                    <label for="livro-clube">
+                        Selecionar livro
+                    </label>
+
+                    <select id="livro-clube">
+                        <option value="">Sem livro atual</option>
+                    </select>
+
+                    <p id="estado-pesquisa-livro" role="status"></p>
+
+                    <div class="acoes-form-clube">
+
+                        <button type="button" id="btn-cancelar-clube">
+                            Cancelar
+                        </button>
+
+                        <button type="submit" id="btn-guardar-clube">
+                            Criar clube
+                        </button>
+
+                    </div>
+
+                </fieldset>
+
+            </form>
+
+            <!-- Clubes disponíveis -->
+
+            <div id="lista-clubes" class="lista-clubes"></div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
