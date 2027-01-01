@@ -3,17 +3,57 @@ const router = express.Router();
 const db = require('./db');
 const autenticar = require('./middleware/autenticacao');
 
+const DURACAO_CACHE = 30 * 60 * 1000;
+const LIMITE_CACHE = 300;
+
 const cache = new Map();
+const pedidosEmCurso = new Map();
+
 let ultimaPesquisa = 0;
 
 async function consultarOpenLibrary(url) {
     const guardado = cache.get(url);
 
-    if (guardado && Date.now() - guardado.data < 300000) {
+    if (guardado && Date.now() - guardado.data < DURACAO_CACHE) {
+        cache.delete(url);
+        cache.set(url, guardado);
+
         return guardado.dados;
     }
 
-    const intervalo = process.env.OPEN_LIBRARY_EMAIL?.trim() ? 350 : 1000;
+    cache.delete(url);
+
+    if (pedidosEmCurso.has(url)) {
+        return pedidosEmCurso.get(url);
+    }
+
+    const pedido = pedirOpenLibrary(url);
+
+    pedidosEmCurso.set(url, pedido);
+
+    try {
+        const dados = await pedido;
+
+        cache.set(url, {
+            dados,
+            data: Date.now()
+        });
+
+        if (cache.size > LIMITE_CACHE) {
+            cache.delete(cache.keys().next().value);
+        }
+
+        return dados;
+
+    } finally {
+        pedidosEmCurso.delete(url);
+    }
+}
+
+async function pedirOpenLibrary(url) {
+    const contacto = process.env.OPEN_LIBRARY_EMAIL?.trim();
+    const intervalo = contacto ? 350 : 1000;
+
     const agora = Date.now();
     const espera = Math.max(0, ultimaPesquisa + intervalo - agora);
 
@@ -28,8 +68,6 @@ async function consultarOpenLibrary(url) {
     }
 
     try {
-        const contacto = process.env.OPEN_LIBRARY_EMAIL;
-
         const resposta = await fetch(url, {
             headers: {
                 'User-Agent': contacto
@@ -48,18 +86,7 @@ async function consultarOpenLibrary(url) {
             throw criarErro(502, 'Erro ao comunicar com a Open Library.');
         }
 
-        const dados = await resposta.json();
-
-        if (cache.size >= 100) {
-            cache.delete(cache.keys().next().value);
-        }
-
-        cache.set(url, {
-            dados,
-            data: Date.now()
-        });
-
-        return dados;
+        return await resposta.json();
 
     } catch (erro) {
         if (erro.status) throw erro;
