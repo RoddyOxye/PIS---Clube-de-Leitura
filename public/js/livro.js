@@ -62,6 +62,13 @@ async function carregarPagina() {
             ]);
         }
 
+        await iniciarCriticas(
+            utilizador.id_utilizador,
+            idLivro,
+            isbnLivro,
+            importarLivro
+        );
+
     } catch (erro) {
         estado.hidden = false;
         estado.textContent = erro.message;

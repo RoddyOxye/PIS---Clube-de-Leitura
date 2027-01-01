@@ -11,10 +11,12 @@
     <link rel="stylesheet" href="css/inicio.css">
     <link rel="stylesheet" href="css/livros.css">
     <link rel="stylesheet" href="css/livro.css">
+    <link rel="stylesheet" href="css/criticas.css">
 
     <script src="js/sessao.js" defer></script>
     <script src="js/header.js" defer></script>
     <script src="js/livros-ui.js" defer></script>
+    <script src="js/criticas.js" defer></script>
     <script src="js/livro.js" defer></script>
 </head>
 <body>
@@ -159,6 +161,100 @@
                 <h2>Sinopse</h2>
                 <p id="sinopse"></p>
             </div>
+
+            <!-- Críticas e classificações -->
+
+            <section id="seccao-criticas" class="seccao-criticas">
+
+                <h2>Críticas e classificações</h2>
+
+                <div class="resumo-criticas">
+
+                    <strong id="media-criticas">—</strong>
+
+                    <div>
+                        <div id="estrelas-media"></div>
+                        <p id="total-criticas">0 críticas</p>
+                    </div>
+
+                </div>
+
+                <form id="form-critica" hidden>
+
+                    <h3 id="titulo-form-critica">
+                        Escreve a tua crítica
+                    </h3>
+
+                    <fieldset class="classificacao-estrelas">
+
+                        <legend>A tua classificação</legend>
+
+                        <div class="estrelas">
+
+                            <label class="estrela">
+                                <input type="radio" name="classificacao"
+                                    value="1" aria-label="1 estrela" required>
+                                <span aria-hidden="true">★</span>
+                            </label>
+
+                            <label class="estrela">
+                                <input type="radio" name="classificacao"
+                                    value="2" aria-label="2 estrelas">
+                                <span aria-hidden="true">★</span>
+                            </label>
+
+                            <label class="estrela">
+                                <input type="radio" name="classificacao"
+                                    value="3" aria-label="3 estrelas">
+                                <span aria-hidden="true">★</span>
+                            </label>
+
+                            <label class="estrela">
+                                <input type="radio" name="classificacao"
+                                    value="4" aria-label="4 estrelas">
+                                <span aria-hidden="true">★</span>
+                            </label>
+
+                            <label class="estrela">
+                                <input type="radio" name="classificacao"
+                                    value="5" aria-label="5 estrelas">
+                                <span aria-hidden="true">★</span>
+                            </label>
+
+                        </div>
+
+                    </fieldset>
+
+                    <textarea
+                        id="texto-critica"
+                        placeholder="O que achaste deste livro?"
+                        aria-label="Texto da crítica"
+                        rows="5"
+                        maxlength="10000"
+                        required
+                    ></textarea>
+
+                    <div class="acoes-form-critica">
+
+                        <button type="button" id="btn-cancelar-critica" hidden>
+                            Cancelar
+                        </button>
+
+                        <button type="submit" id="btn-publicar-critica">
+                            Publicar crítica
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <p id="estado-criticas" role="status">
+                    A carregar críticas...
+                </p>
+
+                <div id="lista-criticas"></div>
+
+            </section>
 
         </section>
 

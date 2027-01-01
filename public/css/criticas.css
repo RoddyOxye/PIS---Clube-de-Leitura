@@ -1,0 +1,288 @@
+.seccao-criticas {
+    grid-column: 1 / -1;
+    border-top: 1px solid #e5ece2;
+    padding-top: 30px;
+}
+
+.seccao-criticas h2 {
+    color: #355745;
+    font-family: Georgia, serif;
+    font-size: 25px;
+    margin-bottom: 20px;
+}
+
+/* Resumo das classificações */
+
+.resumo-criticas {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 20px 0 30px;
+}
+
+#media-criticas {
+    font-size: 42px;
+    color: #355745;
+}
+
+#estrelas-media {
+    color: #c6a04c;
+    font-size: 25px;
+    letter-spacing: 3px;
+}
+
+#total-criticas {
+    margin-top: 5px;
+    font-size: 14px;
+    color: #777;
+}
+
+/* Formulário */
+
+#form-critica {
+    padding: 25px;
+    background-color: #f0f3ed;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+#titulo-form-critica {
+    color: #355745;
+    margin-bottom: 18px;
+    font-family: Georgia, serif;
+    font-size: 21px;
+}
+
+.classificacao-estrelas {
+    border: none;
+    margin-bottom: 15px;
+}
+
+.classificacao-estrelas legend {
+    color: #527a56;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.estrelas {
+    display: flex;
+    gap: 6px;
+}
+
+.estrela {
+    position: relative;
+    cursor: pointer;
+}
+
+.estrela input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.estrela span {
+    display: inline-block;
+    font-size: 32px;
+    color: #ccd5c9;
+    transition: color 0.15s;
+}
+
+.estrela.ativa span,
+.estrela:hover span {
+    color: #c6a04c;
+}
+
+.estrela input:focus-visible + span {
+    outline: 2px solid #527a56;
+    border-radius: 4px;
+}
+
+#texto-critica {
+    width: 100%;
+    padding: 15px;
+    background-color: white;
+    border: 1px solid #d5ded2;
+    border-radius: 8px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+#texto-critica:focus {
+    outline: 2px solid #527a56;
+}
+
+.acoes-form-critica {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.acoes-form-critica button {
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#btn-publicar-critica {
+    background-color: #355745;
+    color: white;
+    border: none;
+}
+
+#btn-publicar-critica:hover {
+    background-color: #294536;
+}
+
+#btn-cancelar-critica {
+    background-color: transparent;
+    color: #355745;
+    border: 1px solid #355745;
+}
+
+/* Lista de críticas */
+
+#lista-criticas {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.cartao-critica {
+    border: 1px solid #e5ece2;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.cabecalho-critica {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.avatar-critica {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #e5ece2;
+    color: #355745;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.informacao-critica {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.informacao-critica strong {
+    color: #355745;
+}
+
+.data-critica {
+    font-size: 12px;
+    margin-top: 4px;
+    color: #888;
+}
+
+.estrelas-critica {
+    color: #c6a04c;
+    font-size: 20px;
+    white-space: nowrap;
+}
+
+.texto-critica {
+    color: #555;
+    line-height: 1.7;
+    font-size: 15px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Editar e eliminar */
+
+.acoes-critica {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.acoes-critica button {
+    background-color: transparent;
+    border: none;
+    color: #355745;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 5px;
+}
+
+.acoes-critica button:hover {
+    text-decoration: underline;
+}
+
+.acoes-critica .eliminar-critica {
+    color: #a34a4a;
+}
+
+.seccao-criticas button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.seccao-criticas button:focus-visible {
+    outline: 2px solid #527a56;
+    outline-offset: 3px;
+}
+
+/* Mensagens */
+
+#estado-criticas {
+    color: #527a56;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+#estado-criticas:empty {
+    display: none;
+}
+
+#estado-criticas.erro {
+    color: #a34a4a;
+}
+
+/* Responsividade */
+
+@media (max-width: 650px) {
+    #form-critica,
+    .cartao-critica {
+        padding: 15px;
+    }
+
+    .estrela span {
+        font-size: 28px;
+    }
+
+    .estrelas-critica {
+        font-size: 17px;
+    }
+
+    .resumo-criticas {
+        gap: 15px;
+    }
+
+    #media-criticas {
+        font-size: 35px;
+    }
+}
