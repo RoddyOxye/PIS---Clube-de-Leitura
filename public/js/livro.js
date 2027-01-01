@@ -125,8 +125,25 @@ async function carregarLivroLocal(id) {
     completarInformacoesLocais(livro);
 }
 
-function obterGeneros(livro) {
-    return (livro.generos || [])
+function obterGeneros(livro, externo = false) {
+    const traducoes = {
+        'fiction': 'Ficção',
+        'romance': 'Romance',
+        'contemporary': 'Contemporâneo',
+        'fantasy': 'Fantasia',
+        'mystery': 'Mistério',
+        'horror': 'Terror',
+        'thriller': 'Thriller',
+        'science fiction': 'Ficção científica',
+        'adventure': 'Aventura',
+        'historical': 'Histórico',
+        'friendship': 'Amizade',
+        'young adult': 'Young Adult',
+        'new adult': 'New Adult',
+        'multicultural & interracial': 'Multicultural e interracial'
+    };
+
+    let generos = (livro.generos || [])
         .map(genero =>
             typeof genero === 'string'
                 ? genero
@@ -137,6 +154,24 @@ function obterGeneros(livro) {
             genero.trim() &&
             genero.trim().toLowerCase() !== 'por classificar'
         );
+
+    if (externo) {
+        generos = generos
+            .filter(genero =>
+                !genero.includes('=') &&
+                !genero.includes(':') &&
+                !/accessible book|protected daisy|bestseller/i.test(genero)
+            )
+            .flatMap(genero => genero.split(','))
+            .map(genero => genero.trim().toLowerCase())
+            .filter(Boolean)
+            .map(genero =>
+                traducoes[genero] ||
+                genero.charAt(0).toUpperCase() + genero.slice(1)
+            );
+    }
+
+    return [...new Set(generos)].slice(0, 5);
 }
 
 async function completarInformacoesLocais(livro) {
@@ -174,7 +209,7 @@ async function completarInformacoesLocais(livro) {
         }
 
         if (!generos.length) {
-            mostrarGeneros(obterGeneros(externo));
+            mostrarGeneros(obterGeneros(externo, true));
         }
 
         if (!livro.numero_paginas && externo.numero_paginas) {
@@ -220,7 +255,7 @@ function mostrarDetalhes(livro, externo) {
     document.getElementById('autores').textContent =
         autores.join(', ');
 
-    mostrarGeneros(obterGeneros(livro));
+    mostrarGeneros(obterGeneros(livro, externo));
 
     mostrarCampo('ano', livro.ano_publicacao);
     mostrarCampo('paginas', livro.numero_paginas);
