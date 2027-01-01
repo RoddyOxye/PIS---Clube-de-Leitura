@@ -1,3 +1,18 @@
+main {
+    min-height: auto;
+    display: block;
+    text-align: left;
+}
+
+main > #conteudo {
+    width: 100%;
+}
+
+main > #conteudo > h1 {
+    font-size: 32px;
+    margin-bottom: 25px;
+}
+
 .filtros {
     display: flex;
     flex-wrap: wrap;
@@ -5,11 +20,12 @@
     background-color: white;
     padding: 20px;
     border-radius: 12px;
-    margin: 25px 0;
+    margin-bottom: 25px;
 }
 
 .filtros input,
-.filtros select {
+.filtros select,
+.filtros button {
     padding: 12px;
     border: 1px solid #ddd;
     border-radius: 8px;
@@ -32,67 +48,32 @@
     outline: 2px solid #355745;
 }
 
-.filtros button {
-    padding: 12px 20px;
-    border-radius: 8px;
-    border: 1px solid #355745;
-    cursor: pointer;
-    font-size: 14px;
-}
-
-#btn-pesquisar {
-    background-color: #355745;
-    color: white;
-}
-
-#btn-pesquisar:hover {
-    background-color: #294536;
-}
-
 #btn-limpar {
     color: #355745;
-    background-color: white;
+    border: 1px solid #355745;
+    cursor: pointer;
 }
 
 #btn-limpar:hover {
     background-color: #e5ece2;
 }
 
-.filtros button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-#total-livros,
-#estado-filtros {
+#estado-filtros,
+#total-livros {
     color: #777;
     font-size: 14px;
     margin-bottom: 20px;
 }
 
-@media (max-width: 600px) {
-    .filtros {
-        flex-direction: column;
-    }
-
-    .filtros input,
-    .filtros select,
-    .filtros button {
-        width: 100%;
-        min-width: 0;
-    }
+.livro {
+    text-align: center;
 }
 
-#estado-externo {
-    color: #777;
-    font-size: 14px;
-    margin-bottom: 20px;
-}
-
-.fonte-resultados {
-    margin-top: 20px;
-    font-size: 13px;
-    color: #777;
+.livro p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .voltar {
@@ -106,33 +87,129 @@
     text-decoration: underline;
 }
 
+/* Página de detalhes */
+
+.pagina-livro {
+    max-width: 1050px;
+}
+
 .detalhes-livro {
     display: grid;
-    grid-template-columns: 220px 1fr;
-    gap: 30px;
-    padding: 30px;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 35px;
+    align-items: start;
+    padding: 35px;
     background-color: white;
     border-radius: 16px;
+    box-shadow: 0 3px 15px #0000000a;
 }
 
-.informacao-livro p {
+#capa-detalhes .capa-livro {
+    background-color: transparent;
+}
+
+#capa-detalhes img {
+    object-fit: contain;
+}
+
+.informacao-livro h1 {
+    font-family: Georgia, serif;
+    font-size: 36px;
+    line-height: 1.2;
     margin-bottom: 12px;
-    line-height: 1.6;
 }
 
-.informacao-livro h2 {
+.autores-livro {
+    font-size: 19px;
+    color: #777;
+    margin-bottom: 20px;
+}
+
+.generos-livro {
+    color: #527a56;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.metadados {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(140px, 1fr)
+    );
+    gap: 20px;
+    padding: 20px 0;
+    border-top: 1px solid #e5ece2;
+    border-bottom: 1px solid #e5ece2;
+}
+
+.metadados span {
+    display: block;
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.metadados strong {
     color: #355745;
-    margin: 20px 0 10px;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+#classificacao {
+    color: #527a56;
+    font-size: 14px;
+    margin-top: 20px;
+}
+
+#estado-detalhes {
+    color: #777;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.sinopse-livro {
+    grid-column: 1 / -1;
+    border-top: 1px solid #e5ece2;
+    padding-top: 25px;
+}
+
+.sinopse-livro h2 {
+    font-family: Georgia, serif;
+    color: #355745;
+    margin-bottom: 15px;
+}
+
+.sinopse-livro p {
+    color: #555;
+    line-height: 1.8;
+    white-space: pre-line;
 }
 
 @media (max-width: 650px) {
+    .filtros {
+        flex-direction: column;
+    }
+
+    .filtros input,
+    .filtros select,
+    .filtros button {
+        width: 100%;
+        min-width: 0;
+    }
+
     .detalhes-livro {
         grid-template-columns: 1fr;
         padding: 20px;
+        gap: 25px;
     }
 
     #capa-detalhes {
+        width: 100%;
         max-width: 200px;
         margin: auto;
+    }
+
+    .informacao-livro h1 {
+        font-size: 28px;
     }
 }
