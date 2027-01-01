@@ -1,5 +1,4 @@
-const consultaRecomendacoes =
-    'subject:fiction AND ratings_count:[100 TO *] AND ratings_average:[4 TO 5]';
+const consultaRecomendacoes = 'subject:fiction';
 
 async function pesquisarOpenLibrary(pesquisa) {
     const parametros = new URLSearchParams({ pesquisa });

@@ -111,6 +111,10 @@ router.get('/', autenticar, async (req, res) => {
             fields: 'key,title,author_name,isbn,first_publish_year,cover_i'
         });
 
+        if (termo === 'subject:fiction') {
+            parametros.set('sort', 'readinglog');
+        }
+
         const dados = await consultarOpenLibrary(
             `https://openlibrary.org/search.json?${parametros}`
         );
