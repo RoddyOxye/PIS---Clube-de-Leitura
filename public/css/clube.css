@@ -1,0 +1,348 @@
+.pagina-clube {
+    display: block;
+    min-height: auto;
+    text-align: left;
+}
+
+.pagina-clube #conteudo {
+    width: 100%;
+}
+
+/* Voltar aos clubes */
+
+.voltar-clubes {
+    display: inline-block;
+    color: #355745;
+    text-decoration: none;
+    margin-bottom: 25px;
+}
+
+.voltar-clubes:hover {
+    text-decoration: underline;
+}
+
+/* Cabeçalho */
+
+.cabecalho-clube {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 25px;
+    background-color: #e5ece2;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.informacao-clube {
+    flex: 1;
+    min-width: 0;
+}
+
+#nome-clube {
+    font-family: Georgia, serif;
+    font-size: 36px;
+    color: #355745;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+#total-membros {
+    color: #617466;
+    font-size: 15px;
+}
+
+#estado-membro {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #527a56;
+}
+
+#estado-membro:empty {
+    display: none;
+}
+
+/* Botões */
+
+.acoes-clube-detalhes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 160px;
+}
+
+#link-editar-clube,
+#btn-membro {
+    display: block;
+    background-color: #355745;
+    color: white;
+    padding: 13px 20px;
+    border: 1px solid #355745;
+    border-radius: 8px;
+    font-size: 14px;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+
+#link-editar-clube:hover,
+#btn-membro:hover {
+    background-color: #294536;
+}
+
+#btn-membro.sair {
+    background-color: transparent;
+    border-color: #a34a4a;
+    color: #a34a4a;
+}
+
+#btn-membro.sair:hover {
+    background-color: #f8e6e6;
+}
+
+#btn-membro:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Painéis */
+
+.painel-clube {
+    min-width: 0;
+    background-color: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px #0000000a;
+}
+
+.painel-clube h2 {
+    font-family: Georgia, serif;
+    color: #355745;
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.layout-clube {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 25px;
+    align-items: start;
+}
+
+/* Livro atual */
+
+.detalhes-livro-clube {
+    display: flex;
+    align-items: flex-start;
+    gap: 25px;
+}
+
+.detalhes-livro-clube .capa-livro {
+    width: 130px;
+    flex-shrink: 0;
+    font-size: 13px;
+}
+
+.informacao-livro-clube {
+    flex: 1;
+    min-width: 0;
+}
+
+.informacao-livro-clube h3 {
+    font-family: Georgia, serif;
+    color: #355745;
+    font-size: 26px;
+    margin: 5px 0 10px;
+    overflow-wrap: anywhere;
+}
+
+.informacao-livro-clube p {
+    color: #777;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.informacao-livro-clube .acao-livro {
+    width: 150px;
+    max-width: 100%;
+    margin-top: 20px;
+}
+
+/* Membros */
+
+#membros-clube {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 450px;
+    overflow-y: auto;
+}
+
+.membro-clube {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.membro-clube:last-child {
+    border-bottom: none;
+}
+
+.avatar-membro {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e5ece2;
+    color: #355745;
+    font-weight: bold;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.informacao-membro {
+    flex: 1;
+    min-width: 0;
+}
+
+.informacao-membro strong {
+    color: #355745;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.informacao-membro p {
+    color: #777;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+/* Sessões */
+
+#sessoes-clube {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.sessao-clube {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 15px;
+    background-color: #f5f7f3;
+    border-radius: 10px;
+}
+
+.data-sessao {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 65px;
+    height: 65px;
+    background-color: #e5ece2;
+    border-radius: 8px;
+    color: #355745;
+    flex-shrink: 0;
+}
+
+.data-sessao strong {
+    font-size: 23px;
+}
+
+.data-sessao span {
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.informacao-sessao {
+    flex: 1;
+    min-width: 0;
+}
+
+.informacao-sessao h3 {
+    color: #355745;
+    font-size: 16px;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.informacao-sessao p {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Mensagens */
+
+.texto-secundario {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#estado-clube {
+    font-size: 14px;
+    color: #527a56;
+    margin-bottom: 20px;
+}
+
+#estado-clube:empty {
+    display: none;
+}
+
+#estado-clube.erro {
+    color: #a34a4a;
+}
+
+.pagina-clube a:focus-visible,
+.pagina-clube button:focus-visible {
+    outline: 2px solid #527a56;
+    outline-offset: 3px;
+}
+
+/* Responsividade */
+
+@media (max-width: 800px) {
+    .layout-clube {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+@media (max-width: 550px) {
+    .cabecalho-clube {
+        flex-direction: column;
+        padding: 22px;
+    }
+
+    #nome-clube {
+        font-size: 28px;
+    }
+
+    .acoes-clube-detalhes {
+        width: 100%;
+    }
+
+    .painel-clube {
+        padding: 18px;
+    }
+
+    .detalhes-livro-clube {
+        gap: 15px;
+    }
+
+    .detalhes-livro-clube .capa-livro {
+        width: 95px;
+    }
+
+    .informacao-livro-clube h3 {
+        font-size: 21px;
+    }
+}

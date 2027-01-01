@@ -29,7 +29,7 @@ function carregarHeader(utilizador) {
                     </span>`;
         }
 
-        const ativo = paginaAtual === pagina.url;
+        const ativo = paginaAtual === pagina.url || (paginaAtual === 'clube.html' && pagina.url === 'clubes.html');
 
         return `<a href="${pagina.url}"
                    class="${ativo ? 'ativo' : ''}"

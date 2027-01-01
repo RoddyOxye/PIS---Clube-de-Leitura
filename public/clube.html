@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Clube | Clube de Leitura</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/inicio.css">
+    <link rel="stylesheet" href="css/clube.css">
+
+    <script src="js/sessao.js" defer></script>
+    <script src="js/header.js" defer></script>
+    <script src="js/livros-ui.js" defer></script>
+    <script src="js/clube.js" defer></script>
+</head>
+<body>
+
+    <header id="header" hidden></header>
+
+    <main class="pagina-clube">
+
+        <a href="clubes.html" class="voltar-clubes">
+            ← Voltar aos clubes
+        </a>
+
+        <p id="estado" role="status">
+            A carregar clube...
+        </p>
+
+        <div id="conteudo" hidden>
+
+            <!-- Cabeçalho do clube -->
+
+            <section class="cabecalho-clube">
+
+                <div class="informacao-clube">
+
+                    <h1 id="nome-clube"></h1>
+
+                    <p id="total-membros"></p>
+
+                    <p id="estado-membro"></p>
+
+                </div>
+
+                <div class="acoes-clube-detalhes">
+
+                    <a id="link-editar-clube" hidden>
+                        Editar clube
+                    </a>
+
+                    <button
+                        type="button"
+                        id="btn-membro"
+                        disabled
+                        hidden
+                    ></button>
+
+                </div>
+
+            </section>
+
+            <p id="estado-clube" role="status"></p>
+
+            <!-- Livro atual -->
+
+            <section class="painel-clube">
+
+                <h2>Livro atual</h2>
+
+                <div id="livro-atual">
+                    <p>A carregar livro...</p>
+                </div>
+
+            </section>
+
+            <div class="layout-clube">
+
+                <!-- Sessões -->
+
+                <section class="painel-clube">
+
+                    <h2>Próximas sessões</h2>
+
+                    <div id="sessoes-clube"></div>
+
+                </section>
+
+                <!-- Membros -->
+
+                <aside class="painel-clube">
+
+                    <h2 id="titulo-membros">Membros</h2>
+
+                    <div id="membros-clube"></div>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

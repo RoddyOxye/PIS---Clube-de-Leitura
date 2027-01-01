@@ -47,6 +47,29 @@ async function carregarPagina() {
 
         btnNovo.disabled = false;
 
+        const parametros = new URLSearchParams(
+            window.location.search
+        );
+
+        const idEditar = Number(parametros.get('editar'));
+
+        if (idEditar) {
+            const clube = clubes.find(item =>
+                Number(item.id_clube) === idEditar &&
+                souCriador(item)
+            );
+
+            if (clube) {
+                abrirFormulario(clube);
+            }
+
+            window.history.replaceState(
+                null,
+                '',
+                'clubes.html'
+            );
+        }
+
     } catch (erro) {
         estado.hidden = false;
         estado.textContent = erro.message;
@@ -166,11 +189,17 @@ function criarCartaoClube(clube) {
         informacao.appendChild(etiqueta);
     }
 
+    const link = document.createElement('a');
+
+    link.className = 'ver-clube';
+    link.href = `clube.html?id=${clube.id_clube}`;
+    link.textContent = 'Ver clube';
+
     cartao.append(
         titulo,
         informacao,
         criarLivroAtualClube(clube),
-        criarMembrosClube(clube),
+        link,
         criarAcoesClube(clube)
     );
 
