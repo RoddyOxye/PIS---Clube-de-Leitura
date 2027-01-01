@@ -213,3 +213,29 @@ main > #conteudo > h1 {
         font-size: 28px;
     }
 }
+
+.mais-resultados {
+    display: flex;
+    justify-content: center;
+    margin-top: 35px;
+}
+
+#btn-mais {
+    background-color: #355745;
+    color: white;
+    padding: 14px 35px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#btn-mais:hover {
+    background-color: #294536;
+}
+
+#btn-mais:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}

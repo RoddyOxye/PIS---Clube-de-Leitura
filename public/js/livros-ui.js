@@ -1,7 +1,11 @@
 const consultaRecomendacoes = 'subject:fiction';
 
-async function pesquisarOpenLibrary(pesquisa) {
+async function pesquisarOpenLibrary(pesquisa, pagina = null) {
     const parametros = new URLSearchParams({ pesquisa });
+
+    if (pagina !== null) {
+        parametros.set('pagina', pagina);
+    }
 
     const resposta = await pedidoAPI(
         `/api/openlibrary?${parametros}`
@@ -13,19 +17,33 @@ async function pesquisarOpenLibrary(pesquisa) {
         throw new Error(dados.mensagem);
     }
 
-    return dados;
+    if (pagina === null) {
+        return dados;
+    }
+
+    return {
+        livros: dados,
+        temMais: resposta.headers.get('X-Tem-Mais') === 'true'
+    };
 }
 
-function criarCapa(livro) {
+function criarCapa(livro, tamanho = 'L') {
     const capa = document.createElement('div');
     capa.className = 'capa-livro';
 
     if (livro.capa_url) {
         const imagem = document.createElement('img');
 
-        imagem.src = livro.capa_url;
+        let url = livro.capa_url;
+
+        if (url.startsWith('https://covers.openlibrary.org/')) {
+            url = url.replace(/-L\.jpg$/, `-${tamanho}.jpg`);
+        }
+
+        imagem.src = url;
         imagem.alt = `Capa de ${livro.titulo}`;
         imagem.loading = 'lazy';
+        imagem.decoding = 'async';
 
         imagem.addEventListener('error', () => {
             capa.textContent = 'Sem capa';
@@ -48,7 +66,7 @@ function criarCartaoLivro(livro) {
     titulo.textContent = livro.titulo;
     titulo.title = livro.titulo;
 
-    cartao.append(criarCapa(livro), titulo);
+    cartao.append(criarCapa(livro, 'M'), titulo);
 
     return cartao;
 }

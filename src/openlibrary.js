@@ -13,8 +13,9 @@ async function consultarOpenLibrary(url) {
         return guardado.dados;
     }
 
+    const intervalo = process.env.OPEN_LIBRARY_EMAIL?.trim() ? 350 : 1000;
     const agora = Date.now();
-    const espera = Math.max( 0, ultimaPesquisa + 1000 - agora);
+    const espera = Math.max(0, ultimaPesquisa + intervalo - agora);
 
     if (espera > 3000) {
         throw criarErro(429, 'Demasiados pedidos. Tenta novamente.');
@@ -133,12 +134,21 @@ async function completarDetalhes(livro) {
 
 router.get('/', autenticar, async (req, res) => {
     const pesquisa = req.query.pesquisa;
+    const pagina = Number(req.query.pagina ?? 1);
+    const limite = 15;
 
     if (typeof pesquisa !== 'string' ||
         pesquisa.trim().length < 2 ||
         pesquisa.length > 255) {
         return res.status(400).json({
             mensagem: 'Pesquisa inválida.'
+        });
+    }
+
+    if (!Number.isSafeInteger(pagina) ||
+        pagina < 1 || pagina > 100) {
+        return res.status(400).json({
+            mensagem: 'Página inválida.'
         });
     }
 
@@ -152,7 +162,8 @@ router.get('/', autenticar, async (req, res) => {
 
         const parametros = new URLSearchParams({
             q: consulta,
-            limit: 15,
+            limit: limite,
+            page: pagina,
             fields: 'key,title,author_name,isbn,first_publish_year,cover_i'
         });
 
@@ -187,13 +198,29 @@ router.get('/', autenticar, async (req, res) => {
             };
         });
 
-        if (/^97[89]\d{10}$/.test(isbnPesquisa)) {
-            const livro = livros.find(item => item.isbn === isbnPesquisa);
+        if (req.query.pagina === undefined &&
+            /^97[89]\d{10}$/.test(isbnPesquisa)) {
+
+            const livro = livros.find(
+                item => item.isbn === isbnPesquisa
+            );
 
             if (livro) {
                 await completarDetalhes(livro);
             }
         }
+
+        const total = Number(
+            dados.numFound ?? dados.num_found
+        );
+
+        const temMais = pagina < 100 &&
+            dados.docs.length > 0 &&
+            (Number.isFinite(total) && dados.numFoundExact !== false
+                ? pagina * limite < total
+                : dados.docs.length === limite);
+
+        res.set('X-Tem-Mais', String(temMais));
 
         res.json(livros);
 

@@ -397,7 +397,8 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Open Library', 'Pesquisar livros externos',
                 [200, 400, 401, 429, 500, 502, 504],
                 {
-                    description: 'Pesquisa até 15 livros na Open Library.',
+                    description: 'Pesquisa até 15 livros por página na Open Library.',
+
                     parameters: [
                         {
                             ...filtro('pesquisa', {
@@ -407,8 +408,42 @@ Apenas membros do clube podem enviar e consultar mensagens.
                             }, 'Título, autor ou ISBN'),
                             required: true,
                             example: 'Harry Potter'
+                        },
+
+                        filtro('pagina', {
+                            type: 'integer',
+                            minimum: 1,
+                            maximum: 100,
+                            default: 1
+                        }, 'Página de resultados')
+                    ],
+
+                    responses: {
+                        200: {
+                            description: 'Lista de livros da página solicitada.',
+
+                            headers: {
+                                'X-Tem-Mais': {
+                                    description: 'Indica se existem mais páginas disponíveis.',
+                                    schema: {
+                                        type: 'string',
+                                        enum: ['true', 'false']
+                                    }
+                                }
+                            },
+
+                            content: {
+                                'application/json': {
+                                    schema: {
+                                        type: 'array',
+                                        items: {
+                                            type: 'object'
+                                        }
+                                    }
+                                }
+                            }
                         }
-                    ]
+                    }
                 }
             )
         },
