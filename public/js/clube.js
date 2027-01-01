@@ -96,6 +96,10 @@ function atualizarBotaoMembro() {
 
     const estado = document.getElementById('estado-membro');
 
+    const linkSessoes = document.getElementById(
+        'link-sessoes-clube'
+    );
+
     linkEditar.hidden = !criador;
 
     linkEditar.href = `clubes.html?editar=${idClube}`;
@@ -113,6 +117,14 @@ function atualizarBotaoMembro() {
         : membro
             ? '✓ Fazes parte deste clube'
             : '';
+
+    linkSessoes.hidden = !membro;
+
+    linkSessoes.href = `sessoes.html?id_clube=${idClube}`;
+
+    linkSessoes.textContent = criador
+        ? 'Gerir sessões'
+        : 'Ver todas as sessões';
 }
 
 async function carregarLivro() {

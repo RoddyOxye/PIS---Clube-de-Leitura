@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sessões | Clube de Leitura</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/inicio.css">
+    <link rel="stylesheet" href="css/sessoes.css">
+
+    <script src="js/sessao.js" defer></script>
+    <script src="js/header.js" defer></script>
+    <script src="js/livros-ui.js" defer></script>
+    <script src="js/sessoes.js" defer></script>
+</head>
+<body>
+
+    <header id="header" hidden></header>
+
+    <main class="pagina-sessoes">
+
+        <p id="estado" role="status">
+            A carregar sessões...
+        </p>
+
+        <div id="conteudo" hidden>
+
+            <div class="cabecalho-sessoes">
+
+                <h1>Sessões de leitura</h1>
+
+                <button type="button" id="btn-nova-sessao" hidden>
+                    + Criar sessão
+                </button>
+
+            </div>
+
+            <div class="filtros-sessoes">
+
+                <select id="filtro-clube" aria-label="Filtrar por clube">
+                    <option value="">Todos os clubes</option>
+                </select>
+
+                <select id="filtro-sessoes" aria-label="Filtrar sessões">
+                    <option value="proximas">Próximas sessões</option>
+                    <option value="passadas">Sessões passadas</option>
+                    <option value="inscritas">As minhas inscrições</option>
+                    <option value="todas">Todas as sessões</option>
+                </select>
+
+            </div>
+
+            <p id="estado-sessoes" role="status"></p>
+
+            <!-- Formulário -->
+
+            <form id="form-sessao" hidden>
+
+                <fieldset id="campos-sessao">
+
+                    <h2 id="titulo-form-sessao">
+                        Criar sessão
+                    </h2>
+
+                    <label for="clube-sessao">Clube</label>
+
+                    <select id="clube-sessao" required></select>
+
+                    <label for="nome-sessao">Nome da sessão</label>
+
+                    <input
+                        type="text"
+                        id="nome-sessao"
+                        placeholder="Ex.: Discussão dos primeiros capítulos"
+                        maxlength="150"
+                        required
+                    >
+
+                    <label for="data-sessao">Data e hora</label>
+
+                    <input
+                        type="datetime-local"
+                        id="data-sessao"
+                        required
+                    >
+
+                    <label for="pesquisa-livro">
+                        Pesquisar livro na Open Library
+                    </label>
+
+                    <div class="pesquisa-livro-sessao">
+
+                        <input
+                            type="search"
+                            id="pesquisa-livro"
+                            placeholder="Título, autor ou ISBN..."
+                            maxlength="255"
+                        >
+
+                        <button type="button" id="btn-pesquisar-livro">
+                            Pesquisar
+                        </button>
+
+                    </div>
+
+                    <label for="livro-sessao">Livro da sessão</label>
+
+                    <select id="livro-sessao" required></select>
+
+                    <p id="estado-pesquisa" role="status"></p>
+
+                    <div class="acoes-form-sessao">
+
+                        <button type="button" id="btn-cancelar">
+                            Cancelar
+                        </button>
+
+                        <button type="submit" id="btn-guardar">
+                            Criar sessão
+                        </button>
+
+                    </div>
+
+                </fieldset>
+
+            </form>
+
+            <!-- Sessões disponíveis -->
+
+            <div id="lista-sessoes" class="lista-sessoes"></div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

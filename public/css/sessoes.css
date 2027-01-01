@@ -1,0 +1,376 @@
+.pagina-sessoes {
+    display: block;
+    min-height: auto;
+    text-align: left;
+}
+
+.pagina-sessoes #conteudo {
+    width: 100%;
+}
+
+/* Cabeçalho */
+
+.cabecalho-sessoes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.cabecalho-sessoes h1 {
+    font-family: Georgia, serif;
+    font-size: 32px;
+    color: #355745;
+    margin: 0;
+}
+
+/* Botões */
+
+#btn-nova-sessao,
+#btn-guardar,
+#btn-pesquisar-livro,
+.btn-inscrever {
+    padding: 12px 20px;
+    background-color: #355745;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#btn-nova-sessao:hover,
+#btn-guardar:hover,
+#btn-pesquisar-livro:hover,
+.btn-inscrever:hover {
+    background-color: #294536;
+}
+
+#btn-cancelar,
+.btn-editar-sessao {
+    padding: 12px 18px;
+    background-color: transparent;
+    border: 1px solid #355745;
+    color: #355745;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#btn-cancelar:hover,
+.btn-editar-sessao:hover {
+    background-color: #e5ece2;
+}
+
+.btn-eliminar-sessao,
+.btn-cancelar-inscricao {
+    padding: 12px 18px;
+    background-color: transparent;
+    border: 1px solid #b66b6b;
+    color: #a34a4a;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-eliminar-sessao:hover,
+.btn-cancelar-inscricao:hover {
+    background-color: #f8e6e6;
+}
+
+/* Filtros */
+
+.filtros-sessoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 20px;
+    background-color: white;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.filtros-sessoes select {
+    flex: 1;
+    min-width: 180px;
+    padding: 13px;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* Formulário */
+
+#form-sessao {
+    background-color: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+#campos-sessao {
+    border: none;
+    min-width: 0;
+}
+
+#titulo-form-sessao {
+    font-family: Georgia, serif;
+    color: #355745;
+    font-size: 24px;
+}
+
+#form-sessao label {
+    display: block;
+    color: #355745;
+    font-size: 14px;
+    margin: 18px 0 8px;
+}
+
+#form-sessao input,
+#form-sessao select {
+    width: 100%;
+    padding: 13px;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.pesquisa-livro-sessao {
+    display: flex;
+    gap: 10px;
+}
+
+.pesquisa-livro-sessao input {
+    flex: 1;
+    min-width: 0;
+}
+
+.acoes-form-sessao {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* Cartões */
+
+.lista-sessoes {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.cartao-sessao {
+    padding: 25px;
+    background-color: white;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px #0000000a;
+}
+
+.topo-sessao {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+/* Data */
+
+.data-cartao-sessao {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 75px;
+    height: 80px;
+    flex-shrink: 0;
+    background-color: #e5ece2;
+    border-radius: 10px;
+    color: #355745;
+}
+
+.data-cartao-sessao strong {
+    font-size: 28px;
+}
+
+.data-cartao-sessao span {
+    font-size: 13px;
+    text-transform: uppercase;
+}
+
+/* Informações */
+
+.info-sessao {
+    flex: 1;
+    min-width: 0;
+}
+
+.info-sessao h2 {
+    font-family: Georgia, serif;
+    color: #355745;
+    font-size: 23px;
+    overflow-wrap: anywhere;
+}
+
+.info-sessao p {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+}
+
+.info-sessao a {
+    display: inline-block;
+    font-size: 14px;
+    color: #527a56;
+    text-decoration: none;
+}
+
+.info-sessao a:hover {
+    text-decoration: underline;
+}
+
+.etiqueta-inscricao {
+    padding: 7px 12px;
+    background-color: #e5ece2;
+    color: #355745;
+    border-radius: 20px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Rodapé do cartão */
+
+.rodape-sessao {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 15px;
+    border-top: 1px solid #e5e5e5;
+    margin-top: 20px;
+    padding-top: 18px;
+}
+
+.acoes-sessao {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Participantes */
+
+.participantes-sessao {
+    flex: 1;
+    min-width: 150px;
+}
+
+.participantes-sessao summary {
+    color: #355745;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.lista-participantes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+    margin-top: 15px;
+}
+
+.lista-participantes li {
+    padding: 10px 12px;
+    background-color: #f5f7f3;
+    border-radius: 6px;
+    color: #355745;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* Mensagens */
+
+#estado-sessoes,
+#estado-pesquisa {
+    color: #527a56;
+    font-size: 14px;
+    margin: 15px 0;
+    line-height: 1.5;
+}
+
+#estado-sessoes:empty,
+#estado-pesquisa:empty {
+    display: none;
+}
+
+#estado-sessoes.erro,
+#estado-pesquisa.erro {
+    color: #a34a4a;
+}
+
+.pagina-sessoes button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.pagina-sessoes button:focus-visible,
+.pagina-sessoes input:focus-visible,
+.pagina-sessoes select:focus-visible,
+.pagina-sessoes a:focus-visible {
+    outline: 2px solid #527a56;
+    outline-offset: 3px;
+}
+
+/* Responsividade */
+
+@media (max-width: 650px) {
+    .cabecalho-sessoes {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .cabecalho-sessoes h1 {
+        font-size: 27px;
+    }
+
+    .filtros-sessoes,
+    .pesquisa-livro-sessao {
+        flex-direction: column;
+    }
+
+    .cartao-sessao,
+    #form-sessao {
+        padding: 18px;
+    }
+
+    .topo-sessao {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .data-cartao-sessao {
+        width: 60px;
+        height: 65px;
+    }
+
+    .info-sessao h2 {
+        font-size: 20px;
+    }
+
+    .rodape-sessao {
+        flex-direction: column;
+    }
+
+    .acoes-sessao {
+        width: 100%;
+    }
+
+    .acoes-sessao button {
+        flex: 1;
+    }
+}
