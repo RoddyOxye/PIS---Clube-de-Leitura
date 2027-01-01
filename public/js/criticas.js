@@ -95,11 +95,6 @@ function atualizarClassificacao(criticas) {
 
     document.getElementById('total-criticas').textContent =
         total === 1 ? '1 crítica' : `${total} críticas`;
-
-    document.getElementById('classificacao').textContent =
-        total
-            ? `★ ${mediaFormatada} / 5 · ${total} ${total === 1 ? 'crítica' : 'críticas'}`
-            : 'Ainda sem avaliações dos membros';
 }
 
 function apresentarCriticas(criticas) {

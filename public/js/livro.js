@@ -148,11 +148,6 @@ function mostrarDetalhes(livro, externo) {
     document.querySelector('#campo-ano span').textContent =
         externo ? 'Primeira publicação' : 'Ano de publicação';
 
-    document.getElementById('classificacao').textContent =
-        livro.classificacao_media != null
-            ? `★ ${Number(livro.classificacao_media).toFixed(1)} / 5`
-            : 'Ainda sem avaliações dos membros';
-
     document.getElementById('sinopse').textContent =
         livro.sinopse || '';
 

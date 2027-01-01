@@ -155,12 +155,6 @@ main > #conteudo > h1 {
     overflow-wrap: anywhere;
 }
 
-#classificacao {
-    color: #527a56;
-    font-size: 14px;
-    margin-top: 20px;
-}
-
 #estado-detalhes {
     color: #777;
     font-size: 13px;
