@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Listas | Clube de Leitura</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/inicio.css">
+    <link rel="stylesheet" href="css/listas.css">
+
+    <script src="js/sessao.js" defer></script>
+    <script src="js/header.js" defer></script>
+    <script src="js/livros-ui.js" defer></script>
+    <script src="js/listas.js" defer></script>
+</head>
+<body>
+
+    <header id="header" hidden></header>
+
+    <main class="pagina-listas">
+
+        <p id="estado" role="status">A verificar sessão...</p>
+
+        <div id="conteudo" hidden>
+
+            <div class="cabecalho-listas">
+
+                <h1>As minhas listas</h1>
+
+                <button type="button" id="btn-nova-lista" disabled>
+                    + Nova lista
+                </button>
+
+            </div>
+
+            <form id="form-lista" hidden>
+
+                <h2 id="titulo-form-lista">Criar lista</h2>
+
+                <label for="nome-lista">Nome da lista</label>
+
+                <input
+                    type="text"
+                    id="nome-lista"
+                    placeholder="Ex.: Os meus favoritos"
+                    maxlength="120"
+                    required
+                >
+
+                <div class="acoes-form-lista">
+
+                    <button type="button" id="btn-cancelar-lista">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" id="btn-guardar-lista">
+                        Criar lista
+                    </button>
+
+                </div>
+
+            </form>
+
+            <p id="estado-listas" role="status"></p>
+
+            <div class="layout-listas">
+
+                <aside class="painel-listas">
+
+                    <h2>As minhas listas</h2>
+
+                    <div id="lista-listas"></div>
+
+                </aside>
+
+                <div class="conteudo-lista">
+
+                    <p id="lista-vazia" class="mensagem-vazia">
+                        Ainda não tens listas de leitura.
+                    </p>
+
+                    <section id="detalhes-lista" hidden>
+
+                        <div class="cabecalho-detalhes-lista">
+
+                            <div>
+                                <h2 id="titulo-lista"></h2>
+                                <p id="total-livros-lista"></p>
+                            </div>
+
+                            <div id="acoes-lista" hidden>
+
+                                <button type="button" id="btn-editar-lista">
+                                    Editar
+                                </button>
+
+                                <button type="button" id="btn-eliminar-lista">
+                                    Eliminar
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div id="livros-lista" class="lista-livros"></div>
+
+                    </section>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
