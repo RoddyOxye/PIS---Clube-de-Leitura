@@ -9,7 +9,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/server.js",
-    "criar-admin": "node scripts/criarAdmin.js"
+    "criar-admin": "node scripts/criar-admin.js"
   },
   "repository": {
     "type": "git",
