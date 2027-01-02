@@ -1,0 +1,134 @@
+/* Modos de pesquisa */
+
+.modos-catalogo {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.modo-catalogo {
+    flex: 1;
+    padding: 14px 20px;
+    border: 1px solid #d5ded5;
+    border-radius: 9px;
+    background-color: white;
+    color: #355745;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.modo-catalogo:hover {
+    background-color: #e5ece2;
+}
+
+.modo-catalogo.ativo {
+    background-color: #355745;
+    border-color: #355745;
+    color: white;
+}
+
+/* Ordenação */
+
+#ordenacao {
+    color: #355745;
+    min-width: 190px;
+    cursor: pointer;
+}
+
+/* Paginação */
+
+.paginacao-catalogo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 35px 0 15px;
+}
+
+#numeros-paginas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.paginacao-catalogo button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 10px 15px;
+    background-color: white;
+    color: #355745;
+    border: 1px solid #d5ded5;
+    border-radius: 7px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.paginacao-catalogo button:hover:not(:disabled) {
+    background-color: #e5ece2;
+}
+
+.paginacao-catalogo button.ativo {
+    background-color: #355745;
+    border-color: #355745;
+    color: white;
+}
+
+.paginacao-catalogo button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.paginacao-catalogo button.ativo:disabled {
+    opacity: 1;
+}
+
+.paginacao-catalogo span {
+    color: #777;
+    padding: 0 3px;
+}
+
+#estado-filtros:empty {
+    display: none;
+}
+
+/* Responsividade */
+
+@media (max-width: 650px) {
+    .modos-catalogo {
+        gap: 8px;
+    }
+
+    .modo-catalogo {
+        padding: 12px 10px;
+        font-size: 14px;
+    }
+
+    #ordenacao {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .paginacao-catalogo {
+        gap: 8px;
+    }
+
+    .paginacao-catalogo button {
+        min-width: 32px;
+        min-height: 36px;
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+
+    #numeros-paginas {
+        gap: 4px;
+    }
+}

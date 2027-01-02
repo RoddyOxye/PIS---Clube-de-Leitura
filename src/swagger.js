@@ -33,6 +33,19 @@ const listaIds = {
     items: id
 };
 
+const ordenacaoLivros = {
+    type: 'string',
+    enum: [
+        'titulo_asc',
+        'titulo_desc',
+        'ano_desc',
+        'ano_asc',
+        'classificacao_desc',
+        'recentes'
+    ],
+    default: 'titulo_asc'
+};
+
 const camposLivro = {
     titulo: { type: 'string', maxLength: 255 },
     isbn: isbn13,
@@ -210,6 +223,49 @@ function filtro(name, schema, description) {
 const apenasAdmin =
     'Operação exclusiva de administradores.';
 
+const cabecalhosPaginacao = {
+    'X-Total': {
+        description: 'Número total de livros encontrados.',
+        schema: {
+            type: 'integer',
+            minimum: 0
+        }
+    },
+
+    'X-Pagina': {
+        description: 'Página atual.',
+        schema: {
+            type: 'integer',
+            minimum: 1
+        }
+    },
+
+    'X-Limite': {
+        description: 'Número máximo de livros por página.',
+        schema: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 50
+        }
+    },
+
+    'X-Total-Paginas': {
+        description: 'Número total de páginas.',
+        schema: {
+            type: 'integer',
+            minimum: 0
+        }
+    },
+
+    'X-Tem-Mais': {
+        description: 'Indica se existem mais resultados.',
+        schema: {
+            type: 'string',
+            enum: ['true', 'false']
+        }
+    }
+};
+
 /* ==================== SWAGGER ==================== */
 
 module.exports = {
@@ -218,6 +274,7 @@ module.exports = {
     info: {
         title: 'API do Clube de Leitura',
         version: '1.0.0',
+
         description: `
 API para gestão do Clube de Leitura.
 
@@ -241,6 +298,18 @@ do middleware de autorização por perfil.
 O primeiro administrador é configurado através do comando:
 
 npm run criar-admin -- email@example.com
+
+### Catálogo local
+
+Permite pesquisar, filtrar, paginar e ordenar livros
+existentes na base de dados.
+
+A paginação é opcional para manter a compatibilidade
+com as restantes funcionalidades da aplicação.
+
+Quando são utilizados os parâmetros pagina ou limite,
+a API devolve um array de livros e cabeçalhos HTTP
+com informações sobre a paginação.
 
 ### Open Library
 
@@ -323,7 +392,8 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 [201, 400, 409, 500],
                 {
                     security: [],
-                    description: 'Os novos utilizadores são registados como leitores.',
+                    description:
+                        'Os novos utilizadores são registados como leitores.',
 
                     requestBody: body({
                         nome: {
@@ -397,6 +467,7 @@ Apenas membros do clube podem enviar e consultar mensagens.
                     responses: {
                         200: {
                             description: 'Configuração do Google.',
+
                             content: {
                                 'application/json': {
                                     schema: {
@@ -439,10 +510,12 @@ Apenas membros do clube podem enviar e consultar mensagens.
                     responses: {
                         200: respostaPerfil,
                         400: {
-                            description: 'Dados inválidos ou palavra-passe atual incorreta.'
+                            description:
+                                'Dados inválidos ou palavra-passe atual incorreta.'
                         },
                         403: {
-                            description: 'Conta sem palavra-passe própria.'
+                            description:
+                                'Conta sem palavra-passe própria.'
                         }
                     }
                 }
@@ -460,6 +533,7 @@ Apenas membros do clube podem enviar e consultar mensagens.
                     responses: {
                         200: {
                             description: 'Lista de clubes pessoais.',
+
                             content: {
                                 'application/json': {
                                     schema: {
@@ -490,11 +564,29 @@ Apenas membros do clube podem enviar e consultar mensagens.
 
         '/api/livros': {
             get: operacao(
-                'Livros', 'Listar e pesquisar livros',
+                'Livros', 'Listar, pesquisar e ordenar livros',
                 [200, 400, 401, 500],
                 {
-                    description:
-                        'Disponível para todos os utilizadores autenticados.',
+                    description: `
+Disponível para todos os utilizadores autenticados.
+
+Permite pesquisar por título, ISBN ou autor,
+filtrar por género e autor e ordenar os resultados.
+
+Sem os parâmetros pagina e limite são devolvidos
+todos os livros correspondentes à pesquisa.
+
+Quando é indicado um destes parâmetros,
+a paginação é ativada.
+
+Valores utilizados quando a paginação está ativa:
+
+- Página: 1, caso não seja indicada.
+- Limite: 15, caso não seja indicado.
+
+As informações adicionais são devolvidas
+através dos cabeçalhos HTTP.
+                    `,
 
                     parameters: [
                         filtro('pesquisa', {
@@ -502,10 +594,61 @@ Apenas membros do clube podem enviar e consultar mensagens.
                             maxLength: 255
                         }, 'Título, ISBN ou autor'),
 
-                        filtro('genero', id, 'ID do género'),
+                        filtro(
+                            'genero',
+                            id,
+                            'ID do género'
+                        ),
 
-                        filtro('autor', id, 'ID do autor')
-                    ]
+                        filtro(
+                            'autor',
+                            id,
+                            'ID do autor'
+                        ),
+
+                        filtro('pagina', {
+                            type: 'integer',
+                            minimum: 1,
+                            maximum: 100000
+                        }, 'Número da página'),
+
+                        filtro('limite', {
+                            type: 'integer',
+                            minimum: 1,
+                            maximum: 50
+                        }, 'Número máximo de livros por página'),
+
+                        filtro(
+                            'ordenacao',
+                            ordenacaoLivros,
+                            'Ordenação dos resultados'
+                        )
+                    ],
+
+                    responses: {
+                        200: {
+                            description:
+                                'Lista de livros. Os cabeçalhos de paginação são devolvidos apenas quando a paginação está ativa.',
+
+                            headers: cabecalhosPaginacao,
+
+                            content: {
+                                'application/json': {
+                                    schema: {
+                                        type: 'array',
+                                        items: {
+                                            type: 'object'
+                                        }
+                                    }
+                                }
+                            }
+                        },
+
+                        400: {
+                            description:
+                                'Pesquisa, filtro, página, limite ou ordenação inválidos.'
+                        }
+                    }
                 }
             ),
 
@@ -619,7 +762,9 @@ Apenas membros do clube podem enviar e consultar mensagens.
                                 'application/json': {
                                     schema: {
                                         type: 'array',
-                                        items: { type: 'object' }
+                                        items: {
+                                            type: 'object'
+                                        }
                                     }
                                 }
                             }
@@ -645,7 +790,8 @@ Apenas membros do clube podem enviar e consultar mensagens.
 
                     responses: {
                         200: {
-                            description: 'Livro já disponível no catálogo.',
+                            description:
+                                'Livro já disponível no catálogo.',
 
                             content: {
                                 'application/json': {
@@ -660,7 +806,8 @@ Apenas membros do clube podem enviar e consultar mensagens.
                         },
 
                         201: {
-                            description: 'Livro importado com sucesso.',
+                            description:
+                                'Livro importado com sucesso.',
 
                             content: {
                                 'application/json': {

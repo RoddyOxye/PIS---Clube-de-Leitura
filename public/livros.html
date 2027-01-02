@@ -1,77 +1,154 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <title>Livros | Clube de Leitura</title>
+    <title>Livros | Clube de Leitura</title>
 
-        <link rel="stylesheet" href="css/style.css">
-        <link rel="stylesheet" href="css/header.css">
-        <link rel="stylesheet" href="css/inicio.css">
-        <link rel="stylesheet" href="css/livros.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/inicio.css">
+    <link rel="stylesheet" href="css/livros.css">
+    <link rel="stylesheet" href="css/catalogo.css">
 
-        <script src="js/sessao.js" defer></script>
-        <script src="js/header.js" defer></script>
-        <script src="js/livros-ui.js" defer></script>
-        <script src="js/livros.js" defer></script>
-    </head>
-    <body>
+    <script src="js/sessao.js" defer></script>
+    <script src="js/header.js" defer></script>
+    <script src="js/livros-ui.js" defer></script>
+    <script src="js/livros.js" defer></script>
+</head>
+<body>
 
-        <header id="header" hidden></header>
+    <header id="header" hidden></header>
 
-        <main>
-            <p id="estado" role="status">A verificar sessão...</p>
+    <main>
 
-            <div id="conteudo" hidden>
+        <p id="estado" role="status">
+            A verificar sessão...
+        </p>
 
-                <h1>Explorar livros</h1>
+        <div id="conteudo" hidden>
 
-                <form id="form-filtros" class="filtros">
+            <h1>Explorar livros</h1>
 
-                    <input
-                        type="search"
-                        id="pesquisa"
-                        placeholder="Pesquisar por título, autor ou ISBN"
-                        aria-label="Pesquisar livros"
-                        maxlength="255"
-                    >
+            <div class="modos-catalogo">
 
-                    <select id="genero" aria-label="Filtrar por género">
-                        <option value="">Todos os géneros</option>
-                    </select>
+                <button
+                    type="button"
+                    class="modo-catalogo ativo"
+                    data-modo="explorar"
+                    aria-pressed="true"
+                >
+                    Explorar livros
+                </button>
 
-                    <select id="autor" aria-label="Filtrar por autor">
-                        <option value="">Todos os autores</option>
-                    </select>
-
-                    <button type="button" id="btn-limpar">
-                        Limpar filtros
-                    </button>
-
-                </form>
-
-                <p id="estado-filtros" role="status"></p>
-
-                <section class="seccao">
-
-                    <h2 id="titulo-resultados">
-                        Recomendações de leitura
-                    </h2>
-
-                    <p id="total-livros" role="status"></p>
-
-                    <div id="livros" class="lista-livros"></div>
-                    <div class="mais-resultados">
-                        <button type="button" id="btn-mais" hidden>
-                            Carregar mais resultados
-                        </button>
-                    </div>
-
-                </section>
+                <button
+                    type="button"
+                    class="modo-catalogo"
+                    data-modo="local"
+                    aria-pressed="false"
+                >
+                    Catálogo local
+                </button>
 
             </div>
-        </main>
 
-    </body>
+            <form id="form-filtros" class="filtros">
+
+                <input
+                    type="search"
+                    id="pesquisa"
+                    placeholder="Pesquisar por título, autor ou ISBN"
+                    aria-label="Pesquisar livros"
+                    maxlength="255"
+                >
+
+                <select id="genero" aria-label="Filtrar por género">
+                    <option value="">Todos os géneros</option>
+                </select>
+
+                <select id="autor" aria-label="Filtrar por autor">
+                    <option value="">Todos os autores</option>
+                </select>
+
+                <select id="ordenacao" aria-label="Ordenar livros" hidden disabled>
+
+                    <option value="titulo_asc">
+                        Título: A-Z
+                    </option>
+
+                    <option value="titulo_desc">
+                        Título: Z-A
+                    </option>
+
+                    <option value="ano_desc">
+                        Publicação mais recente
+                    </option>
+
+                    <option value="ano_asc">
+                        Publicação mais antiga
+                    </option>
+
+                    <option value="classificacao_desc">
+                        Melhor classificação
+                    </option>
+
+                    <option value="recentes">
+                        Adicionados recentemente
+                    </option>
+
+                </select>
+
+                <button type="button" id="btn-limpar">
+                    Limpar filtros
+                </button>
+
+            </form>
+
+            <p id="estado-filtros" role="status"></p>
+
+            <section class="seccao">
+
+                <h2 id="titulo-resultados">
+                    Recomendações de leitura
+                </h2>
+
+                <p id="total-livros" role="status"></p>
+
+                <div id="livros" class="lista-livros"></div>
+
+                <nav
+                    id="paginacao"
+                    class="paginacao-catalogo"
+                    aria-label="Paginação dos livros"
+                    hidden
+                >
+
+                    <button type="button" id="btn-anterior">
+                        Anterior
+                    </button>
+
+                    <div id="numeros-paginas"></div>
+
+                    <button type="button" id="btn-seguinte">
+                        Seguinte
+                    </button>
+
+                </nav>
+
+                <div class="mais-resultados">
+
+                    <button type="button" id="btn-mais" hidden>
+                        Carregar mais livros
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</body>
 </html>
