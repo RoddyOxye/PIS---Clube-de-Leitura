@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Administração | Clube de Leitura</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/admin.css">
+
+    <script src="js/sessao.js" defer></script>
+    <script src="js/header.js" defer></script>
+    <script src="js/admin.js" defer></script>
+</head>
+<body>
+
+    <header id="header" hidden></header>
+
+    <main class="pagina-admin">
+
+        <p id="estado" role="status">
+            A carregar administração...
+        </p>
+
+        <div id="conteudo" hidden>
+
+            <h1>Administração</h1>
+
+            <div class="separadores-admin">
+
+                <button type="button" class="separador ativo"
+                    data-recurso="livros" aria-pressed="true">
+
+                    <strong id="total-livros">—</strong>
+                    <span>Livros</span>
+
+                </button>
+
+                <button type="button" class="separador"
+                    data-recurso="autores" aria-pressed="false">
+
+                    <strong id="total-autores">—</strong>
+                    <span>Autores</span>
+
+                </button>
+
+                <button type="button" class="separador"
+                    data-recurso="generos" aria-pressed="false">
+
+                    <strong id="total-generos">—</strong>
+                    <span>Géneros</span>
+
+                </button>
+
+            </div>
+
+            <section class="painel-admin">
+
+                <div class="cabecalho-admin">
+
+                    <h2 id="titulo-seccao">Gestão de livros</h2>
+
+                    <button type="button" id="btn-novo" class="btn-principal">
+                        + Novo livro
+                    </button>
+
+                </div>
+
+                <div class="filtros-admin">
+
+                    <input
+                        type="search"
+                        id="pesquisa"
+                        placeholder="Pesquisar livros..."
+                        aria-label="Pesquisar registos"
+                        maxlength="255"
+                    >
+
+                    <span id="total-resultados"></span>
+
+                </div>
+
+                <p id="mensagem-admin" role="status"></p>
+
+                <div class="tabela-container">
+
+                    <table class="tabela-admin">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col" id="coluna-nome">Título</th>
+                                <th scope="col" id="coluna-isbn">ISBN</th>
+                                <th scope="col" id="coluna-ano">Ano</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="registos"></tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="paginacao-admin" id="paginacao" hidden>
+
+                    <button type="button" id="btn-anterior">
+                        Anterior
+                    </button>
+
+                    <span id="pagina-atual"></span>
+
+                    <button type="button" id="btn-seguinte">
+                        Seguinte
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- Modal de criação e edição -->
+
+    <dialog id="modal-admin" aria-labelledby="titulo-modal">
+
+        <div class="cabecalho-modal">
+
+            <h2 id="titulo-modal"></h2>
+
+            <button type="button" id="btn-fechar" aria-label="Fechar">
+                ×
+            </button>
+
+        </div>
+
+        <form id="form-admin">
+
+            <fieldset id="campos-form">
+
+                <label for="nome" id="label-nome">Título</label>
+
+                <input type="text" id="nome" maxlength="255" required>
+
+                <!-- Campos exclusivos dos livros -->
+
+                <fieldset id="campos-livro" hidden disabled>
+
+                    <label for="isbn">ISBN-13</label>
+
+                    <input
+                        type="text"
+                        id="isbn"
+                        inputmode="numeric"
+                        pattern="97[89][0-9]{10}"
+                        maxlength="13"
+                        required
+                    >
+
+                    <div class="campos-linha">
+
+                        <div>
+                            <label for="ano">Ano de publicação</label>
+
+                            <input
+                                type="number"
+                                id="ano"
+                                min="1"
+                                max="65535"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="paginas">Número de páginas</label>
+
+                            <input
+                                type="number"
+                                id="paginas"
+                                min="1"
+                                max="65535"
+                            >
+                        </div>
+
+                    </div>
+
+                    <label for="capa">URL da capa</label>
+
+                    <input type="url" id="capa" maxlength="2048">
+
+                    <label for="sinopse">Sinopse</label>
+
+                    <textarea id="sinopse" rows="4"></textarea>
+
+                    <label for="pesquisa-autores">Autores</label>
+
+                    <input
+                        type="search"
+                        id="pesquisa-autores"
+                        placeholder="Pesquisar autores..."
+                    >
+
+                    <div class="opcoes-admin" id="opcoes-autores"></div>
+
+                    <label for="pesquisa-generos">Géneros</label>
+
+                    <input
+                        type="search"
+                        id="pesquisa-generos"
+                        placeholder="Pesquisar géneros..."
+                    >
+
+                    <div class="opcoes-admin" id="opcoes-generos"></div>
+
+                </fieldset>
+
+                <p id="mensagem-modal" role="status"></p>
+
+                <div class="acoes-modal">
+
+                    <button type="button" id="btn-cancelar" class="btn-secundario">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="btn-principal">
+                        Guardar
+                    </button>
+
+                </div>
+
+            </fieldset>
+
+        </form>
+
+    </dialog>
+
+</body>
+</html>

@@ -89,7 +89,7 @@ const respostaPerfil = {
     }
 };
 
-/* Corpo dos pedidos */
+/* ==================== CORPO DOS PEDIDOS ==================== */
 
 function body(properties, required = [], example) {
     return {
@@ -160,12 +160,12 @@ schemaPerfil.oneOf = [
     }
 ];
 
-/* Respostas HTTP */
+/* ==================== RESPOSTAS HTTP ==================== */
 
 const respostasHTTP = {
     200: 'Pedido efetuado com sucesso.',
     201: 'Registo criado com sucesso.',
-    204: 'Registo eliminado com sucesso.',
+    204: 'Operação concluída sem conteúdo.',
     400: 'Dados inválidos.',
     401: 'Token não fornecido, inválido ou expirado. Credenciais inválidas.',
     403: 'Não tens permissão para realizar esta operação.',
@@ -207,6 +207,11 @@ function filtro(name, schema, description) {
     };
 }
 
+const apenasAdmin =
+    'Operação exclusiva de administradores.';
+
+/* ==================== SWAGGER ==================== */
+
 module.exports = {
     openapi: '3.0.3',
 
@@ -217,6 +222,25 @@ module.exports = {
 API para gestão do Clube de Leitura.
 
 A autenticação é realizada através de JWT.
+
+### Perfis de utilizador
+
+- Leitor: acesso às funcionalidades de leitura e participação.
+- Administrador: acesso adicional à gestão de livros, autores e géneros.
+
+### Backoffice de administração
+
+Disponível em /admin.html.
+
+Permite criar, editar, pesquisar e eliminar livros,
+autores e géneros, reutilizando os endpoints existentes.
+
+As operações administrativas são protegidas através
+do middleware de autorização por perfil.
+
+O primeiro administrador é configurado através do comando:
+
+npm run criar-admin -- email@example.com
 
 ### Open Library
 
@@ -286,7 +310,8 @@ Apenas membros do clube podem enviar e consultar mensagens.
         '/api/estado': {
             get: operacao(
                 'Estado', 'Verificar estado da API',
-                [200], { security: [] }
+                [200],
+                { security: [] }
             )
         },
 
@@ -298,13 +323,22 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 [201, 400, 409, 500],
                 {
                     security: [],
+                    description: 'Os novos utilizadores são registados como leitores.',
+
                     requestBody: body({
-                        nome: { type: 'string', maxLength: 120 },
-                        email: { type: 'string', format: 'email' },
+                        nome: {
+                            type: 'string',
+                            maxLength: 120
+                        },
+                        email: {
+                            type: 'string',
+                            format: 'email'
+                        },
                         password: {
                             type: 'string',
                             minLength: 8,
-                            maxLength: 72
+                            maxLength: 72,
+                            description: 'Máximo de 72 bytes.'
                         }
                     }, ['nome', 'email', 'password'], {
                         nome: 'Utilizador Teste',
@@ -321,9 +355,15 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 [200, 400, 401, 500],
                 {
                     security: [],
+
                     requestBody: body({
-                        email: { type: 'string', format: 'email' },
-                        password: { type: 'string' }
+                        email: {
+                            type: 'string',
+                            format: 'email'
+                        },
+                        password: {
+                            type: 'string'
+                        }
                     }, ['email', 'password'], {
                         email: 'teste@example.com',
                         password: 'PasswordTeste123!'
@@ -338,6 +378,7 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 [200, 400, 401, 409, 500],
                 {
                     security: [],
+
                     requestBody: body({
                         idToken: { type: 'string' }
                     }, ['idToken'])
@@ -352,6 +393,7 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 {
                     security: [],
                     description: 'Devolve o Client ID público.',
+
                     responses: {
                         200: {
                             description: 'Configuração do Google.',
@@ -426,7 +468,9 @@ Apenas membros do clube podem enviar e consultar mensagens.
                                             type: 'object',
                                             properties: {
                                                 id_clube: id,
-                                                nome: { type: 'string' },
+                                                nome: {
+                                                    type: 'string'
+                                                },
                                                 id_criador: id,
                                                 total_membros: {
                                                     type: 'integer'
@@ -449,12 +493,17 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Livros', 'Listar e pesquisar livros',
                 [200, 400, 401, 500],
                 {
+                    description:
+                        'Disponível para todos os utilizadores autenticados.',
+
                     parameters: [
                         filtro('pesquisa', {
                             type: 'string',
                             maxLength: 255
                         }, 'Título, ISBN ou autor'),
+
                         filtro('genero', id, 'ID do género'),
+
                         filtro('autor', id, 'ID do autor')
                     ]
                 }
@@ -464,7 +513,8 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Livros', 'Criar livro',
                 [201, 400, 401, 403, 409, 500],
                 {
-                    description: 'Apenas administradores.',
+                    description: apenasAdmin,
+
                     requestBody: body(
                         camposLivro,
                         ['titulo', 'isbn', 'autores', 'generos'],
@@ -490,7 +540,8 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Livros', 'Consultar livro',
                 [200, 400, 401, 404, 500],
                 {
-                    description: 'Devolve os detalhes, autores, géneros e classificações.'
+                    description:
+                        'Devolve os detalhes, autores, géneros e classificações.'
                 }
             ),
 
@@ -498,7 +549,8 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Livros', 'Editar livro',
                 [200, 400, 401, 403, 404, 409, 500],
                 {
-                    description: 'Apenas administradores.',
+                    description: apenasAdmin,
+
                     requestBody: body(camposLivro, [], {
                         titulo: 'Livro editado',
                         numero_paginas: 250
@@ -510,7 +562,8 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Livros', 'Apagar livro',
                 [204, 400, 401, 403, 404, 409, 500],
                 {
-                    description: 'Apenas administradores.'
+                    description:
+                        'Apenas administradores. A eliminação remove também as críticas, estados de leitura e associações às listas. Não é possível eliminar livros associados a sessões.'
                 }
             )
         },
@@ -522,7 +575,9 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Open Library', 'Pesquisar livros externos',
                 [200, 400, 401, 429, 500, 502, 504],
                 {
-                    description: 'Pesquisa até 15 livros por página na Open Library.',
+                    description:
+                        'Pesquisa até 15 livros por página na Open Library.',
+
                     parameters: [
                         {
                             ...filtro('pesquisa', {
@@ -530,9 +585,11 @@ Apenas membros do clube podem enviar e consultar mensagens.
                                 minLength: 2,
                                 maxLength: 255
                             }, 'Título, autor ou ISBN'),
+
                             required: true,
                             example: 'Harry Potter'
                         },
+
                         filtro('pagina', {
                             type: 'integer',
                             minimum: 1,
@@ -540,18 +597,24 @@ Apenas membros do clube podem enviar e consultar mensagens.
                             default: 1
                         }, 'Página de resultados')
                     ],
+
                     responses: {
                         200: {
-                            description: 'Lista de livros da página solicitada.',
+                            description:
+                                'Lista de livros da página solicitada.',
+
                             headers: {
                                 'X-Tem-Mais': {
-                                    description: 'Indica se existem mais páginas disponíveis.',
+                                    description:
+                                        'Indica se existem mais páginas disponíveis.',
+
                                     schema: {
                                         type: 'string',
                                         enum: ['true', 'false']
                                     }
                                 }
                             },
+
                             content: {
                                 'application/json': {
                                     schema: {
@@ -571,15 +634,19 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Open Library', 'Importar automaticamente um livro',
                 [200, 201, 400, 401, 404, 422, 429, 500, 502, 504],
                 {
-                    description: 'Importa um livro pelo ISBN ou devolve o ID do livro existente. Disponível para todos os utilizadores autenticados.',
+                    description:
+                        'Importa um livro pelo ISBN ou devolve o ID do livro existente. Disponível para todos os utilizadores autenticados.',
+
                     requestBody: body({
                         isbn: isbn13
                     }, ['isbn'], {
                         isbn: '9780140328721'
                     }),
+
                     responses: {
                         200: {
                             description: 'Livro já disponível no catálogo.',
+
                             content: {
                                 'application/json': {
                                     example: {
@@ -591,8 +658,10 @@ Apenas membros do clube podem enviar e consultar mensagens.
                                 }
                             }
                         },
+
                         201: {
                             description: 'Livro importado com sucesso.',
+
                             content: {
                                 'application/json': {
                                     example: {
@@ -614,14 +683,23 @@ Apenas membros do clube podem enviar e consultar mensagens.
         '/api/autores': {
             get: operacao(
                 'Autores', 'Listar autores',
-                [200, 401, 500]
+                [200, 401, 500],
+                {
+                    description:
+                        'Disponível para todos os utilizadores autenticados.'
+                }
             ),
 
             post: operacao(
                 'Autores', 'Criar autor',
                 [201, 400, 401, 403, 500],
                 {
-                    requestBody: bodyNome(150, 'Autor de teste')
+                    description: apenasAdmin,
+
+                    requestBody: bodyNome(
+                        150,
+                        'Autor de teste'
+                    )
                 }
             )
         },
@@ -633,13 +711,22 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Autores', 'Editar autor',
                 [200, 400, 401, 403, 404, 500],
                 {
-                    requestBody: bodyNome(150, 'Autor editado')
+                    description: apenasAdmin,
+
+                    requestBody: bodyNome(
+                        150,
+                        'Autor editado'
+                    )
                 }
             ),
 
             delete: operacao(
                 'Autores', 'Apagar autor',
-                [204, 400, 401, 403, 404, 409, 500]
+                [204, 400, 401, 403, 404, 409, 500],
+                {
+                    description:
+                        'Apenas administradores. Não é possível eliminar autores associados a livros.'
+                }
             )
         },
 
@@ -648,14 +735,23 @@ Apenas membros do clube podem enviar e consultar mensagens.
         '/api/generos': {
             get: operacao(
                 'Géneros', 'Listar géneros',
-                [200, 401, 500]
+                [200, 401, 500],
+                {
+                    description:
+                        'Disponível para todos os utilizadores autenticados.'
+                }
             ),
 
             post: operacao(
                 'Géneros', 'Criar género',
                 [201, 400, 401, 403, 409, 500],
                 {
-                    requestBody: bodyNome(100, 'Mistério')
+                    description: apenasAdmin,
+
+                    requestBody: bodyNome(
+                        100,
+                        'Mistério'
+                    )
                 }
             )
         },
@@ -667,13 +763,22 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Géneros', 'Editar género',
                 [200, 400, 401, 403, 404, 409, 500],
                 {
-                    requestBody: bodyNome(100, 'Género editado')
+                    description: apenasAdmin,
+
+                    requestBody: bodyNome(
+                        100,
+                        'Género editado'
+                    )
                 }
             ),
 
             delete: operacao(
                 'Géneros', 'Apagar género',
-                [204, 400, 401, 403, 404, 409, 500]
+                [204, 400, 401, 403, 404, 409, 500],
+                {
+                    description:
+                        'Apenas administradores. Não é possível eliminar géneros associados a livros.'
+                }
             )
         },
 
@@ -713,6 +818,9 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Críticas', 'Editar crítica',
                 [200, 400, 401, 404, 500],
                 {
+                    description:
+                        'Permite editar uma crítica do próprio utilizador.',
+
                     requestBody: body(camposCritica, [], {
                         classificacao: 4,
                         texto: 'Crítica atualizada.'
@@ -722,7 +830,11 @@ Apenas membros do clube podem enviar e consultar mensagens.
 
             delete: operacao(
                 'Críticas', 'Apagar crítica',
-                [204, 400, 401, 404, 500]
+                [204, 400, 401, 404, 500],
+                {
+                    description:
+                        'Permite eliminar uma crítica do próprio utilizador.'
+                }
             )
         },
 
@@ -734,7 +846,11 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 [200, 400, 401, 500],
                 {
                     parameters: [
-                        filtro('estado', estadoLeitura, 'Estado de leitura')
+                        filtro(
+                            'estado',
+                            estadoLeitura,
+                            'Estado de leitura'
+                        )
                     ]
                 }
             ),
@@ -792,7 +908,10 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Listas', 'Criar lista',
                 [201, 400, 401, 500],
                 {
-                    requestBody: bodyNome(120, 'Os meus favoritos')
+                    requestBody: bodyNome(
+                        120,
+                        'Os meus favoritos'
+                    )
                 }
             )
         },
@@ -809,7 +928,10 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Listas', 'Editar lista',
                 [200, 400, 401, 404, 500],
                 {
-                    requestBody: bodyNome(120, 'Lista editada')
+                    requestBody: bodyNome(
+                        120,
+                        'Lista editada'
+                    )
                 }
             ),
 
@@ -836,7 +958,10 @@ Apenas membros do clube podem enviar e consultar mensagens.
         },
 
         '/api/listas/{id}/livros/{id_livro}': {
-            parameters: [parametroId, parametroIdLivro],
+            parameters: [
+                parametroId,
+                parametroIdLivro
+            ],
 
             delete: operacao(
                 'Listas', 'Remover livro da lista',
@@ -877,6 +1002,7 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 [200, 400, 401, 404, 500],
                 {
                     description: 'Apenas o criador do clube.',
+
                     requestBody: body(camposClube, [], {
                         nome: 'Clube atualizado',
                         id_livro_atual: 2
@@ -910,7 +1036,8 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Clubes', 'Sair do clube',
                 [204, 400, 401, 404, 409, 500],
                 {
-                    description: 'O criador não pode abandonar o clube.'
+                    description:
+                        'O criador não pode abandonar o clube.'
                 }
             )
         },
@@ -933,10 +1060,16 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 [201, 400, 401, 404, 500],
                 {
                     description: 'Apenas o criador do clube.',
+
                     requestBody: body({
                         id_clube: id,
                         ...camposSessao
-                    }, ['id_clube', 'id_livro', 'nome', 'data_hora'], {
+                    }, [
+                        'id_clube',
+                        'id_livro',
+                        'nome',
+                        'data_hora'
+                    ], {
                         id_clube: 1,
                         id_livro: 1,
                         nome: 'Discussão do primeiro capítulo',
@@ -959,6 +1092,7 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 [200, 400, 401, 404, 500],
                 {
                     description: 'Apenas o criador do clube.',
+
                     requestBody: body(camposSessao, [], {
                         nome: 'Sessão atualizada',
                         data_hora: '2027-01-16 19:00:00'

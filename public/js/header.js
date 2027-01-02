@@ -18,7 +18,7 @@ function carregarHeader(utilizador) {
         paginas.push({
             nome: 'Administração',
             url: 'admin.html',
-            disponivel: false
+            disponivel: true
         });
     }
 
