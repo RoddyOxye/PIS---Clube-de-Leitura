@@ -125,6 +125,12 @@ function atualizarBotaoMembro() {
     linkSessoes.textContent = criador
         ? 'Gerir sessões'
         : 'Ver todas as sessões';
+
+    atualizarChatClube(
+        idClube,
+        utilizadorAtual.id_utilizador,
+        membro
+    );
 }
 
 async function carregarLivro() {
@@ -362,6 +368,14 @@ async function alterarMembro() {
             `/api/clubes/${idClube}/membros`,
             membro ? 'DELETE' : 'POST'
         );
+
+        if (membro) {
+            atualizarChatClube(
+                idClube,
+                utilizadorAtual.id_utilizador,
+                false
+            );
+        }
 
         const mensagem = membro
             ? 'Saíste do clube com sucesso.'

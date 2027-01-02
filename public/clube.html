@@ -10,10 +10,13 @@
     <link rel="stylesheet" href="css/header.css">
     <link rel="stylesheet" href="css/inicio.css">
     <link rel="stylesheet" href="css/clube.css">
+    <link rel="stylesheet" href="css/chat.css">
 
+    <script src="/socket.io/socket.io.js" defer></script>
     <script src="js/sessao.js" defer></script>
     <script src="js/header.js" defer></script>
     <script src="js/livros-ui.js" defer></script>
+    <script src="js/chat.js" defer></script>
     <script src="js/clube.js" defer></script>
 </head>
 <body>
@@ -82,12 +85,15 @@
                 <!-- Sessões -->
 
                 <section class="painel-clube">
+
                     <h2>Próximas sessões</h2>
-                    
+
                     <div id="sessoes-clube"></div>
-                        <a id="link-sessoes-clube" hidden>
+
+                    <a id="link-sessoes-clube" hidden>
                         Ver todas as sessões
                     </a>
+
                 </section>
 
                 <!-- Membros -->
@@ -101,6 +107,80 @@
                 </aside>
 
             </div>
+
+            <!-- Chat do clube -->
+
+            <section
+                id="chat-clube"
+                class="painel-clube"
+                hidden
+            >
+
+                <div class="cabecalho-chat">
+
+                    <h2>Chat do clube</h2>
+
+                    <div class="ligacao-chat">
+
+                        <p id="estado-ligacao-chat" role="status">
+                            A estabelecer ligação...
+                        </p>
+
+                        <button
+                            type="button"
+                            id="btn-religar-chat"
+                            hidden
+                        >
+                            Voltar a ligar
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div
+                    id="mensagens-chat"
+                    role="log"
+                    aria-label="Mensagens do clube"
+                    aria-live="polite"
+                    tabindex="0"
+                >
+                    <p class="chat-vazio">
+                        A carregar mensagens...
+                    </p>
+                </div>
+
+                <form id="form-chat">
+
+                    <textarea
+                        id="texto-chat"
+                        placeholder="Escreve uma mensagem..."
+                        aria-label="Escreve uma mensagem"
+                        maxlength="2000"
+                        rows="1"
+                        required
+                        disabled
+                    ></textarea>
+
+                    <button
+                        type="submit"
+                        id="btn-enviar-chat"
+                        aria-label="Enviar mensagem"
+                        disabled
+                    >
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M22 2 7 11 2 12l5 4 2 6 13-20z"/>
+                            <path d="M7 16 22 2"/>
+                        </svg>
+
+                    </button>
+
+                </form>
+
+                <p id="estado-envio-chat" role="status"></p>
+
+            </section>
 
         </div>
 
