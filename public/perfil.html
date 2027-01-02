@@ -44,7 +44,19 @@
 
                 </div>
 
+                <button type="button" id="btn-editar-perfil">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m16 3 5 5M4 20l5-1 12-12-5-5L4 14z"/>
+                    </svg>
+
+                    Editar perfil
+
+                </button>
+
             </section>
+
+            <p id="estado-perfil" role="status"></p>
 
             <!-- Estatísticas -->
 
@@ -61,7 +73,6 @@
                         </svg>
 
                         <strong id="total-quero-ler">—</strong>
-
                         <span>Quero ler</span>
 
                     </a>
@@ -74,7 +85,6 @@
                         </svg>
 
                         <strong id="total-a-ler">—</strong>
-
                         <span>A ler</span>
 
                     </a>
@@ -87,7 +97,6 @@
                         </svg>
 
                         <strong id="total-lidos">—</strong>
-
                         <span>Lidos</span>
 
                     </a>
@@ -100,7 +109,6 @@
                         </svg>
 
                         <strong id="total-listas">—</strong>
-
                         <span>Listas</span>
 
                     </a>
@@ -111,61 +119,221 @@
 
             </section>
 
-            <!-- Dados pessoais -->
+            <!-- Clubes -->
 
-            <section class="painel-perfil">
+            <section class="seccao-clubes-perfil">
 
-                <h2>Dados pessoais</h2>
+                <div class="cabecalho-seccao">
 
-                <form id="form-perfil">
+                    <h2>Os meus clubes</h2>
 
-                    <label for="nome">Nome</label>
+                    <span id="total-clubes"></span>
 
-                    <input
-                        type="text"
-                        id="nome"
-                        maxlength="120"
-                        autocomplete="name"
-                        required
-                    >
+                </div>
 
-                    <label for="email">Email</label>
+                <div class="painel-perfil">
 
-                    <input
-                        type="email"
-                        id="email"
-                        readonly
-                    >
+                    <div id="clubes-perfil">
 
-                    <p id="estado-perfil" role="status"></p>
-
-                    <div class="acoes-perfil">
-
-                        <button
-                            type="button"
-                            id="btn-cancelar"
-                            disabled
-                        >
-                            Cancelar alterações
-                        </button>
-
-                        <button
-                            type="submit"
-                            id="btn-guardar"
-                            disabled
-                        >
-                            Guardar alterações
-                        </button>
+                        <p class="texto-secundario">
+                            A carregar clubes...
+                        </p>
 
                     </div>
 
-                </form>
+                    <button
+                        type="button"
+                        id="btn-mais-clubes"
+                        hidden
+                    >
+                        Mostrar mais
+                    </button>
+
+                </div>
 
             </section>
 
         </div>
 
     </main>
+
+    <!-- Janela de edição do perfil -->
+
+    <dialog
+        id="modal-perfil"
+        aria-labelledby="titulo-modal-perfil"
+    >
+
+        <div class="cabecalho-modal">
+
+            <h2 id="titulo-modal-perfil">Editar perfil</h2>
+
+            <button type="button" id="btn-fechar" aria-label="Fechar">
+                ×
+            </button>
+
+        </div>
+
+        <form id="form-perfil">
+
+            <fieldset id="campos-perfil">
+
+                <label for="nome">Nome</label>
+
+                <input
+                    type="text"
+                    id="nome"
+                    maxlength="120"
+                    autocomplete="name"
+                    required
+                >
+
+                <label for="email">Email</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    readonly
+                >
+
+                <!-- Alteração da palavra-passe -->
+
+                <div id="seccao-password" hidden>
+
+                    <button
+                        type="button"
+                        id="btn-alterar-password"
+                        aria-expanded="false"
+                        aria-controls="campos-password"
+                    >
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="4" y="10" width="16" height="11" rx="2"/>
+                            <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+                        </svg>
+
+                        Alterar palavra-passe
+
+                        <svg class="seta-password" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+
+                    </button>
+
+                    <fieldset id="campos-password" hidden disabled>
+
+                        <label for="password-atual">
+                            Palavra-passe atual
+                        </label>
+
+                        <div class="campo-password">
+
+                            <input
+                                type="password"
+                                id="password-atual"
+                                autocomplete="current-password"
+                                maxlength="72"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="ver-password"
+                                data-campo="password-atual"
+                                aria-label="Mostrar palavra-passe atual"
+                            >
+                                Mostrar
+                            </button>
+
+                        </div>
+
+                        <label for="nova-password">
+                            Nova palavra-passe
+                        </label>
+
+                        <div class="campo-password">
+
+                            <input
+                                type="password"
+                                id="nova-password"
+                                autocomplete="new-password"
+                                minlength="15"
+                                maxlength="72"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="ver-password"
+                                data-campo="nova-password"
+                                aria-label="Mostrar nova palavra-passe"
+                            >
+                                Mostrar
+                            </button>
+
+                        </div>
+
+                        <label for="confirmar-password">
+                            Confirmar nova palavra-passe
+                        </label>
+
+                        <div class="campo-password">
+
+                            <input
+                                type="password"
+                                id="confirmar-password"
+                                autocomplete="new-password"
+                                minlength="15"
+                                maxlength="72"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="ver-password"
+                                data-campo="confirmar-password"
+                                aria-label="Mostrar confirmação da palavra-passe"
+                            >
+                                Mostrar
+                            </button>
+
+                        </div>
+
+                        <p class="texto-secundario aviso-password">
+                            A nova palavra-passe deve ter pelo menos 15 caracteres.
+                        </p>
+
+                    </fieldset>
+
+                </div>
+
+                <p id="aviso-google" hidden>
+                    Esta conta utiliza autenticação Google.
+                </p>
+
+                <p id="estado-modal" role="status"></p>
+
+                <div class="acoes-perfil">
+
+                    <button type="button" id="btn-cancelar">
+                        Cancelar
+                    </button>
+
+                    <button
+                        type="submit"
+                        id="btn-guardar"
+                        disabled
+                    >
+                        Guardar alterações
+                    </button>
+
+                </div>
+
+            </fieldset>
+
+        </form>
+
+    </dialog>
 
 </body>
 </html>

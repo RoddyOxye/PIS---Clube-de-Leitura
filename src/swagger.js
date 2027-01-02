@@ -79,6 +79,9 @@ const respostaPerfil = {
                     perfil: {
                         type: 'string',
                         enum: ['leitor', 'administrador']
+                    },
+                    tem_password: {
+                        type: 'boolean'
                     }
                 }
             }
@@ -113,6 +116,49 @@ function bodyNome(maxLength, nome) {
         }
     }, ['nome'], { nome });
 }
+
+const corpoPerfil = body({
+    nome: {
+        type: 'string',
+        minLength: 1,
+        maxLength: 120
+    },
+    password_atual: {
+        type: 'string',
+        format: 'password',
+        minLength: 1,
+        maxLength: 72
+    },
+    nova_password: {
+        type: 'string',
+        format: 'password',
+        minLength: 15,
+        maxLength: 72,
+        description: 'Máximo de 72 bytes.'
+    }
+}, [], {
+    nome: 'Novo nome'
+});
+
+const schemaPerfil =
+    corpoPerfil.content['application/json'].schema;
+
+schemaPerfil.additionalProperties = false;
+
+schemaPerfil.oneOf = [
+    {
+        required: ['nome'],
+        not: {
+            anyOf: [
+                { required: ['password_atual'] },
+                { required: ['nova_password'] }
+            ]
+        }
+    },
+    {
+        required: ['password_atual', 'nova_password']
+    }
+];
 
 /* Respostas HTTP */
 
@@ -341,13 +387,56 @@ Apenas membros do clube podem enviar e consultar mensagens.
 
             patch: operacao(
                 'Utilizadores', 'Atualizar perfil',
-                [200, 400, 401, 404, 500],
+                [200, 400, 401, 403, 404, 409, 500],
                 {
                     description:
-                        'Permite alterar apenas o nome do utilizador autenticado.',
-                    requestBody: bodyNome(120, 'Novo nome'),
+                        'Permite alterar o nome e/ou a palavra-passe do próprio utilizador. A alteração da palavra-passe exige a palavra-passe atual e não está disponível para contas exclusivamente Google.',
+
+                    requestBody: corpoPerfil,
+
                     responses: {
-                        200: respostaPerfil
+                        200: respostaPerfil,
+                        400: {
+                            description: 'Dados inválidos ou palavra-passe atual incorreta.'
+                        },
+                        403: {
+                            description: 'Conta sem palavra-passe própria.'
+                        }
+                    }
+                }
+            )
+        },
+
+        '/api/utilizadores/perfil/clubes': {
+            get: operacao(
+                'Utilizadores', 'Consultar os meus clubes',
+                [200, 401, 500],
+                {
+                    description:
+                        'Devolve os clubes a que o utilizador autenticado pertence.',
+
+                    responses: {
+                        200: {
+                            description: 'Lista de clubes pessoais.',
+                            content: {
+                                'application/json': {
+                                    schema: {
+                                        type: 'array',
+                                        items: {
+                                            type: 'object',
+                                            properties: {
+                                                id_clube: id,
+                                                nome: { type: 'string' },
+                                                id_criador: id,
+                                                total_membros: {
+                                                    type: 'integer'
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             )
@@ -365,7 +454,6 @@ Apenas membros do clube podem enviar e consultar mensagens.
                             type: 'string',
                             maxLength: 255
                         }, 'Título, ISBN ou autor'),
-
                         filtro('genero', id, 'ID do género'),
                         filtro('autor', id, 'ID do autor')
                     ]
@@ -402,8 +490,7 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Livros', 'Consultar livro',
                 [200, 400, 401, 404, 500],
                 {
-                    description:
-                        'Devolve os detalhes, autores, géneros e classificações.'
+                    description: 'Devolve os detalhes, autores, géneros e classificações.'
                 }
             ),
 
@@ -435,9 +522,7 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Open Library', 'Pesquisar livros externos',
                 [200, 400, 401, 429, 500, 502, 504],
                 {
-                    description:
-                        'Pesquisa até 15 livros por página na Open Library.',
-
+                    description: 'Pesquisa até 15 livros por página na Open Library.',
                     parameters: [
                         {
                             ...filtro('pesquisa', {
@@ -448,7 +533,6 @@ Apenas membros do clube podem enviar e consultar mensagens.
                             required: true,
                             example: 'Harry Potter'
                         },
-
                         filtro('pagina', {
                             type: 'integer',
                             minimum: 1,
@@ -456,14 +540,12 @@ Apenas membros do clube podem enviar e consultar mensagens.
                             default: 1
                         }, 'Página de resultados')
                     ],
-
                     responses: {
                         200: {
                             description: 'Lista de livros da página solicitada.',
                             headers: {
                                 'X-Tem-Mais': {
-                                    description:
-                                        'Indica se existem mais páginas disponíveis.',
+                                    description: 'Indica se existem mais páginas disponíveis.',
                                     schema: {
                                         type: 'string',
                                         enum: ['true', 'false']
@@ -489,15 +571,12 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Open Library', 'Importar automaticamente um livro',
                 [200, 201, 400, 401, 404, 422, 429, 500, 502, 504],
                 {
-                    description:
-                        'Importa um livro pelo ISBN ou devolve o ID do livro existente. Disponível para todos os utilizadores autenticados.',
-
+                    description: 'Importa um livro pelo ISBN ou devolve o ID do livro existente. Disponível para todos os utilizadores autenticados.',
                     requestBody: body({
                         isbn: isbn13
                     }, ['isbn'], {
                         isbn: '9780140328721'
                     }),
-
                     responses: {
                         200: {
                             description: 'Livro já disponível no catálogo.',

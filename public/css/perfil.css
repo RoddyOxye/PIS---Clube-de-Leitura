@@ -25,7 +25,7 @@
     padding: 35px;
     background-color: #e5ece2;
     border-radius: 16px;
-    margin-bottom: 35px;
+    margin-bottom: 30px;
 }
 
 #avatar-perfil {
@@ -70,14 +70,60 @@
     font-size: 13px;
 }
 
+/* Botão de edição */
+
+#btn-editar-perfil,
+#btn-guardar {
+    padding: 13px 20px;
+    background-color: #355745;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#btn-editar-perfil {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    white-space: nowrap;
+}
+
+#btn-editar-perfil:hover,
+#btn-guardar:hover:not(:disabled) {
+    background-color: #294536;
+}
+
+/* Ícones */
+
+#btn-editar-perfil svg,
+.cartao-estatistica svg,
+.icone-clube svg,
+.seta-clube,
+#btn-alterar-password svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#btn-editar-perfil svg {
+    width: 17px;
+    height: 17px;
+}
+
 /* Estatísticas */
 
-.seccao-estatisticas {
+.seccao-estatisticas,
+.seccao-clubes-perfil {
     margin-bottom: 35px;
 }
 
 .seccao-estatisticas h2,
-.painel-perfil h2 {
+.seccao-clubes-perfil h2 {
     font-family: Georgia, serif;
     color: #355745;
     font-size: 24px;
@@ -113,11 +159,7 @@
 .cartao-estatistica svg {
     width: 26px;
     height: 26px;
-    fill: none;
-    stroke: #527a56;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    color: #527a56;
 }
 
 .cartao-estatistica strong {
@@ -130,35 +172,175 @@
     font-size: 14px;
 }
 
-/* Dados pessoais */
+/* Os meus clubes */
+
+.cabecalho-seccao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.cabecalho-seccao h2 {
+    margin: 0;
+}
+
+#total-clubes {
+    color: #777;
+    font-size: 14px;
+}
 
 .painel-perfil {
-    padding: 30px;
+    padding: 20px;
     background-color: white;
     border-radius: 14px;
     box-shadow: 0 3px 12px #0000000a;
+}
+
+.item-clube-perfil {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 8px;
+    border-bottom: 1px solid #e5e5e5;
+    color: #355745;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.item-clube-perfil:last-child {
+    border-bottom: none;
+}
+
+.item-clube-perfil:hover {
+    background-color: #f5f7f3;
+}
+
+.icone-clube {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    background-color: #e5ece2;
+    color: #355745;
+    border-radius: 10px;
+}
+
+.icone-clube svg {
+    width: 24px;
+    height: 24px;
+}
+
+.info-clube-perfil {
+    flex: 1;
+    min-width: 0;
+}
+
+.info-clube-perfil strong {
+    color: #355745;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.info-clube-perfil p {
+    color: #777;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.seta-clube {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+#btn-mais-clubes {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    background-color: #e5ece2;
+    color: #355745;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#btn-mais-clubes:hover {
+    background-color: #d5e2d0;
+}
+
+/* Janela de edição */
+
+#modal-perfil {
+    width: min(500px, calc(100% - 32px));
+    max-height: 85vh;
+    margin: auto;
+    padding: 28px;
+    background-color: white;
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 15px 50px #00000025;
+    overflow-y: auto;
+}
+
+#modal-perfil::backdrop {
+    background-color: #00000065;
+}
+
+.cabecalho-modal {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.cabecalho-modal h2 {
+    font-family: Georgia, serif;
+    color: #355745;
+    font-size: 25px;
+}
+
+#btn-fechar {
+    background-color: transparent;
+    border: none;
+    color: #777;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+#btn-fechar:hover {
+    color: #355745;
+}
+
+/* Formulário */
+
+#campos-perfil,
+#campos-password {
+    border: none;
+    min-width: 0;
 }
 
 #form-perfil label {
     display: block;
     color: #355745;
     font-size: 14px;
-    margin: 20px 0 8px;
+    margin: 18px 0 8px;
 }
 
 #form-perfil input {
     width: 100%;
+    min-width: 0;
     padding: 13px 15px;
     background-color: white;
     color: #333;
     border: 1px solid #ddd;
     border-radius: 8px;
-    font-size: 15px;
-}
-
-#form-perfil input:focus {
-    outline: 2px solid #527a56;
-    outline-offset: 1px;
+    font-size: 14px;
 }
 
 #form-perfil input[readonly] {
@@ -166,28 +348,78 @@
     color: #777;
 }
 
-/* Botões */
+/* Alteração da palavra-passe */
 
-.acoes-perfil {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 12px;
+#seccao-password {
     margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e5e5;
 }
 
-#btn-guardar {
-    padding: 13px 20px;
-    background-color: #355745;
-    color: white;
+#btn-alterar-password {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px;
+    background-color: #e5ece2;
+    color: #355745;
     border: none;
     border-radius: 8px;
     font-size: 14px;
     cursor: pointer;
 }
 
-#btn-guardar:hover:not(:disabled) {
-    background-color: #294536;
+#btn-alterar-password:hover {
+    background-color: #d5e2d0;
+}
+
+#btn-alterar-password svg {
+    width: 19px;
+    height: 19px;
+}
+
+.seta-password {
+    margin-left: auto;
+    transition: transform 0.2s;
+}
+
+#btn-alterar-password[aria-expanded="true"] .seta-password {
+    transform: rotate(180deg);
+}
+
+.campo-password {
+    position: relative;
+}
+
+#form-perfil .campo-password input {
+    padding-right: 85px;
+}
+
+.ver-password {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    background-color: transparent;
+    color: #527a56;
+    border: none;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.aviso-password {
+    margin-top: 12px;
+}
+
+/* Botões do formulário */
+
+.acoes-perfil {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
 }
 
 #btn-cancelar {
@@ -200,37 +432,56 @@
     cursor: pointer;
 }
 
-#btn-cancelar:hover:not(:disabled) {
+#btn-cancelar:hover {
     background-color: #e5ece2;
-}
-
-.pagina-perfil button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
 }
 
 /* Mensagens */
 
+.texto-secundario,
+#aviso-google {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+#aviso-google {
+    margin-top: 20px;
+}
+
 #estado-perfil,
+#estado-modal,
 #estado-estatisticas {
-    margin-top: 15px;
+    margin: 15px 0;
     color: #527a56;
     font-size: 14px;
     line-height: 1.5;
 }
 
 #estado-perfil:empty,
+#estado-modal:empty,
 #estado-estatisticas:empty {
     display: none;
 }
 
 #estado-perfil.erro,
+#estado-modal.erro,
 #estado-estatisticas.erro {
     color: #a34a4a;
 }
 
+.pagina-perfil button:disabled,
+#modal-perfil button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Acessibilidade */
+
 .pagina-perfil a:focus-visible,
-.pagina-perfil button:focus-visible {
+.pagina-perfil button:focus-visible,
+#modal-perfil button:focus-visible,
+#modal-perfil input:focus-visible {
     outline: 2px solid #527a56;
     outline-offset: 3px;
 }
@@ -240,6 +491,10 @@
 @media (max-width: 750px) {
     .estatisticas-perfil {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cabecalho-perfil {
+        flex-wrap: wrap;
     }
 }
 
@@ -263,7 +518,12 @@
         font-size: 13px;
     }
 
-    .painel-perfil {
+    #btn-editar-perfil {
+        width: 100%;
+    }
+
+    .painel-perfil,
+    #modal-perfil {
         padding: 20px;
     }
 

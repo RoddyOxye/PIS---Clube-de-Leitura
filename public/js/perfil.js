@@ -1,11 +1,25 @@
+const modalPerfil = document.getElementById('modal-perfil');
 const formPerfil = document.getElementById('form-perfil');
+const camposPerfil = document.getElementById('campos-perfil');
 const nomeInput = document.getElementById('nome');
 const emailInput = document.getElementById('email');
+const btnEditar = document.getElementById('btn-editar-perfil');
 const btnGuardar = document.getElementById('btn-guardar');
 const btnCancelar = document.getElementById('btn-cancelar');
+const btnFechar = document.getElementById('btn-fechar');
+const btnAlterarPassword = document.getElementById('btn-alterar-password');
+const camposPassword = document.getElementById('campos-password');
+const passwordAtual = document.getElementById('password-atual');
+const novaPassword = document.getElementById('nova-password');
+const confirmarPassword = document.getElementById('confirmar-password');
+const containerClubes = document.getElementById('clubes-perfil');
+const btnMaisClubes = document.getElementById('btn-mais-clubes');
 const estadoPerfil = document.getElementById('estado-perfil');
+const estadoModal = document.getElementById('estado-modal');
 
 let utilizadorAtual = null;
+let clubes = [];
+let clubesVisiveis = 3;
 let ocupado = false;
 
 async function carregarPagina() {
@@ -22,7 +36,10 @@ async function carregarPagina() {
 
         document.getElementById('conteudo').hidden = false;
 
-        await carregarEstatisticas();
+        await Promise.all([
+            carregarEstatisticas(),
+            carregarClubes()
+        ]);
 
     } catch (erro) {
         estado.textContent = erro.message;
@@ -43,11 +60,6 @@ function apresentarPerfil() {
 
     document.getElementById('avatar-perfil').textContent =
         obterIniciais(utilizadorAtual.nome);
-
-    nomeInput.value = utilizadorAtual.nome;
-    emailInput.value = utilizadorAtual.email;
-
-    atualizarBotoes();
 }
 
 function obterIniciais(nome) {
@@ -64,12 +76,9 @@ function obterIniciais(nome) {
 }
 
 async function carregarEstatisticas() {
-    const estado = document.getElementById(
-        'estado-estatisticas'
-    );
+    const estado = document.getElementById('estado-estatisticas');
 
     estado.textContent = 'A carregar estatísticas...';
-    estado.classList.remove('erro');
 
     const [biblioteca, listas] = await Promise.allSettled([
         consultar('/api/biblioteca'),
@@ -100,31 +109,230 @@ async function carregarEstatisticas() {
             listas.value.length;
     }
 
-    if (
+    const erro =
         biblioteca.status === 'rejected' ||
-        listas.status === 'rejected'
-    ) {
-        estado.textContent =
-            'Não foi possível carregar todas as estatísticas.';
+        listas.status === 'rejected';
 
-        estado.classList.add('erro');
+    estado.textContent = erro
+        ? 'Não foi possível carregar todas as estatísticas.'
+        : '';
 
-    } else {
-        estado.textContent = '';
+    estado.classList.toggle('erro', erro);
+}
+
+async function carregarClubes() {
+    try {
+        clubes = await consultar('/api/utilizadores/perfil/clubes');
+
+        document.getElementById('total-clubes').textContent =
+            clubes.length === 1
+                ? '1 clube'
+                : `${clubes.length} clubes`;
+
+        apresentarClubes();
+
+    } catch (erro) {
+        mostrarTextoClubes(
+            'Não foi possível carregar os teus clubes.'
+        );
     }
 }
 
+function apresentarClubes() {
+    containerClubes.replaceChildren();
+
+    if (clubes.length === 0) {
+        mostrarTextoClubes(
+            'Ainda não pertences a nenhum clube de leitura.'
+        );
+
+        return;
+    }
+
+    clubes.slice(0, clubesVisiveis).forEach(clube => {
+        containerClubes.appendChild(
+            criarItemClube(clube)
+        );
+    });
+
+    btnMaisClubes.hidden =
+        clubes.length <= 3;
+
+    btnMaisClubes.textContent =
+        clubesVisiveis < clubes.length
+            ? 'Mostrar mais'
+            : 'Mostrar menos';
+}
+
+function criarItemClube(clube) {
+    const link = document.createElement('a');
+
+    link.className = 'item-clube-perfil';
+    link.href = `clube.html?id=${clube.id_clube}`;
+
+    const icone = document.createElement('div');
+    icone.className = 'icone-clube';
+
+    icone.innerHTML = `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 7c-3-3-6-3-10-2v14c4-1 7-1 10 2 3-3 6-3 10-2V5c-4-1-7-1-10 2z"/>
+            <path d="M12 7v14"/>
+        </svg>
+    `;
+
+    const informacao = document.createElement('div');
+    informacao.className = 'info-clube-perfil';
+
+    const nome = document.createElement('strong');
+    nome.textContent = clube.nome;
+
+    const detalhes = document.createElement('p');
+
+    const criador =
+        Number(clube.id_criador) ===
+        Number(utilizadorAtual.id_utilizador);
+
+    const total = Number(clube.total_membros);
+
+    detalhes.textContent =
+        `${total} ${total === 1 ? 'membro' : 'membros'}` +
+        ` · ${criador ? 'Criador' : 'Membro'}`;
+
+    informacao.append(nome, detalhes);
+
+    const seta = document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'svg'
+    );
+
+    seta.setAttribute('viewBox', '0 0 24 24');
+    seta.setAttribute('class', 'seta-clube');
+    seta.setAttribute('aria-hidden', 'true');
+
+    const caminho = document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'path'
+    );
+
+    caminho.setAttribute('d', 'm9 6 6 6-6 6');
+
+    seta.appendChild(caminho);
+
+    link.append(icone, informacao, seta);
+
+    return link;
+}
+
+function mostrarTextoClubes(texto) {
+    const mensagem = document.createElement('p');
+
+    mensagem.className = 'texto-secundario';
+    mensagem.textContent = texto;
+
+    containerClubes.replaceChildren(mensagem);
+
+    btnMaisClubes.hidden = true;
+}
+
+function mostrarMaisClubes() {
+    clubesVisiveis = clubesVisiveis < clubes.length
+        ? clubesVisiveis + 3
+        : 3;
+
+    apresentarClubes();
+}
+
+function abrirModal() {
+    nomeInput.value = utilizadorAtual.nome;
+    emailInput.value = utilizadorAtual.email;
+
+    document.getElementById('seccao-password').hidden =
+        !utilizadorAtual.tem_password;
+
+    document.getElementById('aviso-google').hidden =
+        utilizadorAtual.tem_password;
+
+    alterarCamposPassword(false);
+
+    mostrarEstado(estadoModal, '');
+    mostrarEstado(estadoPerfil, '');
+
+    atualizarBotoes();
+
+    modalPerfil.showModal();
+
+    nomeInput.focus();
+}
+
+function fecharModal() {
+    if (ocupado) return;
+
+    modalPerfil.close();
+}
+
+function alterarCamposPassword(mostrar) {
+    camposPassword.hidden = !mostrar;
+    camposPassword.disabled = !mostrar;
+
+    btnAlterarPassword.setAttribute(
+        'aria-expanded',
+        String(mostrar)
+    );
+
+    if (!mostrar) {
+        limparPasswords();
+    }
+
+    atualizarBotoes();
+}
+
+function limparPasswords() {
+    [passwordAtual, novaPassword, confirmarPassword]
+        .forEach(campo => {
+            campo.value = '';
+            campo.type = 'password';
+        });
+
+    document.querySelectorAll('.ver-password')
+        .forEach(botao => {
+            botao.textContent = 'Mostrar';
+            botao.setAttribute('aria-pressed', 'false');
+        });
+}
+
+function alternarVisibilidade(botao) {
+    const campo = document.getElementById(
+        botao.dataset.campo
+    );
+
+    const mostrar = campo.type === 'password';
+
+    campo.type = mostrar
+        ? 'text'
+        : 'password';
+
+    botao.textContent = mostrar
+        ? 'Ocultar'
+        : 'Mostrar';
+
+    botao.setAttribute(
+        'aria-pressed',
+        String(mostrar)
+    );
+}
+
 function atualizarBotoes() {
-    const alterado =
+    if (!utilizadorAtual) return;
+
+    const nomeAlterado =
         nomeInput.value.trim() !== utilizadorAtual.nome;
+
+    const alterarPassword = !camposPassword.hidden;
 
     btnGuardar.disabled =
         ocupado ||
-        !alterado ||
-        !nomeInput.value.trim();
-
-    btnCancelar.disabled =
-        ocupado || !alterado;
+        !nomeInput.value.trim() ||
+        (!nomeAlterado && !alterarPassword);
 }
 
 async function guardarPerfil(event) {
@@ -134,17 +342,62 @@ async function guardarPerfil(event) {
 
     const nome = nomeInput.value.trim();
 
-    if (!nome || nome.length > 120) {
-        mostrarEstado('Indica um nome válido.', true);
-        return;
+    const dados = { nome };
+
+    const alterarPassword = !camposPassword.hidden;
+
+    if (alterarPassword) {
+        if (novaPassword.value !== confirmarPassword.value) {
+            mostrarEstado(
+                estadoModal,
+                'As palavras-passe não coincidem.',
+                true
+            );
+
+            return;
+        }
+
+        const tamanho = new TextEncoder()
+            .encode(novaPassword.value).length;
+
+        const tamanhoAtual = new TextEncoder()
+            .encode(passwordAtual.value).length;
+
+        if (
+            novaPassword.value.length < 15 ||
+            tamanho > 72 ||
+            tamanhoAtual > 72
+        ) {
+            mostrarEstado(
+                estadoModal,
+                'A palavra-passe deve ter pelo menos 15 caracteres e não ultrapassar 72 bytes.',
+                true
+            );
+
+            return;
+        }
+
+        if (passwordAtual.value === novaPassword.value) {
+            mostrarEstado(
+                estadoModal,
+                'A nova palavra-passe deve ser diferente da atual.',
+                true
+            );
+
+            return;
+        }
+
+        dados.password_atual = passwordAtual.value;
+        dados.nova_password = novaPassword.value;
     }
 
     ocupado = true;
-    nomeInput.disabled = true;
+    camposPerfil.disabled = true;
+    btnFechar.disabled = true;
 
     atualizarBotoes();
 
-    mostrarEstado('A guardar alterações...');
+    mostrarEstado(estadoModal, 'A guardar alterações...');
 
     try {
         const resposta = await pedidoAPI(
@@ -154,71 +407,98 @@ async function guardarPerfil(event) {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ nome })
+                body: JSON.stringify(dados)
             }
         );
 
-        const dados = await resposta.json();
+        const resultado = await resposta.json();
 
         if (!resposta.ok) {
             throw new Error(
-                dados.mensagem ||
+                resultado.mensagem ||
                 'Erro ao atualizar perfil.'
             );
         }
 
-        utilizadorAtual = dados;
+        utilizadorAtual = resultado;
 
         apresentarPerfil();
 
         carregarHeader(utilizadorAtual);
 
+        modalPerfil.close();
+
         mostrarEstado(
-            'Perfil atualizado com sucesso!'
+            estadoPerfil,
+            alterarPassword
+                ? 'Perfil e palavra-passe atualizados com sucesso!'
+                : 'Perfil atualizado com sucesso!'
         );
 
     } catch (erro) {
-        mostrarEstado(erro.message, true);
+        mostrarEstado(
+            estadoModal,
+            erro.message,
+            true
+        );
 
     } finally {
         ocupado = false;
-        nomeInput.disabled = false;
+        camposPerfil.disabled = false;
+        btnFechar.disabled = false;
 
         atualizarBotoes();
     }
 }
 
-function cancelarAlteracoes() {
-    nomeInput.value = utilizadorAtual.nome;
-
-    mostrarEstado('');
-
-    atualizarBotoes();
+function mostrarEstado(elemento, mensagem, erro = false) {
+    elemento.textContent = mensagem;
+    elemento.classList.toggle('erro', erro);
 }
 
-function mostrarEstado(mensagem, erro = false) {
-    estadoPerfil.textContent = mensagem;
+btnEditar.addEventListener('click', abrirModal);
 
-    estadoPerfil.classList.toggle('erro', erro);
-}
+btnFechar.addEventListener('click', fecharModal);
 
-nomeInput.addEventListener('input', () => {
-    if (!utilizadorAtual) return;
+btnCancelar.addEventListener('click', fecharModal);
 
-    mostrarEstado('');
+btnMaisClubes.addEventListener(
+    'click',
+    mostrarMaisClubes
+);
 
+btnAlterarPassword.addEventListener('click', () => {
+    alterarCamposPassword(camposPassword.hidden);
+
+    mostrarEstado(estadoModal, '');
+});
+
+document.querySelectorAll('.ver-password')
+    .forEach(botao => {
+        botao.setAttribute('aria-pressed', 'false');
+
+        botao.addEventListener('click', () => {
+            alternarVisibilidade(botao);
+        });
+    });
+
+formPerfil.addEventListener('input', () => {
+    mostrarEstado(estadoModal, '');
     atualizarBotoes();
 });
 
-formPerfil.addEventListener(
-    'submit',
-    guardarPerfil
-);
+formPerfil.addEventListener('submit', guardarPerfil);
 
-btnCancelar.addEventListener(
-    'click',
-    cancelarAlteracoes
-);
+modalPerfil.addEventListener('cancel', event => {
+    if (ocupado) {
+        event.preventDefault();
+    }
+});
+
+modalPerfil.addEventListener('close', () => {
+    alterarCamposPassword(false);
+    mostrarEstado(estadoModal, '');
+});
 
 window.addEventListener('pageshow', event => {
     if (event.persisted) {
