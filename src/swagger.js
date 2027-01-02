@@ -132,7 +132,7 @@ const corpoPerfil = body({
     nova_password: {
         type: 'string',
         format: 'password',
-        minLength: 15,
+        minLength: 8,
         maxLength: 72,
         description: 'Máximo de 72 bytes.'
     }
@@ -303,7 +303,7 @@ Apenas membros do clube podem enviar e consultar mensagens.
                         email: { type: 'string', format: 'email' },
                         password: {
                             type: 'string',
-                            minLength: 15,
+                            minLength: 8,
                             maxLength: 72
                         }
                     }, ['nome', 'email', 'password'], {

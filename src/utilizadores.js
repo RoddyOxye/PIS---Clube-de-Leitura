@@ -25,7 +25,7 @@ router.post('/registo', async (req, res) => {
     }
 
     if (typeof password !== 'string' ||
-        password.length < 15 || Buffer.byteLength(password) > 72) {
+        password.length < 8 || Buffer.byteLength(password) > 72) {
         return res.status(400).json({
             mensagem: 'Palavra-passe inválida.'
         });
@@ -151,7 +151,7 @@ router.patch('/perfil', autenticar, async (req, res) => {
             !password_atual ||
             Buffer.byteLength(password_atual) > 72 ||
             typeof nova_password !== 'string' ||
-            nova_password.length < 15 ||
+            nova_password.length < 8 ||
             Buffer.byteLength(nova_password) > 72
         ) {
             return res.status(400).json({

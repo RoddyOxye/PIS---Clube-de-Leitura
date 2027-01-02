@@ -364,13 +364,13 @@ async function guardarPerfil(event) {
             .encode(passwordAtual.value).length;
 
         if (
-            novaPassword.value.length < 15 ||
+            novaPassword.value.length < 8 ||
             tamanho > 72 ||
             tamanhoAtual > 72
         ) {
             mostrarEstado(
                 estadoModal,
-                'A palavra-passe deve ter pelo menos 15 caracteres e não ultrapassar 72 bytes.',
+                'A palavra-passe deve ter pelo menos 8 caracteres e não ultrapassar 72 bytes.',
                 true
             );
 
