@@ -11,7 +11,7 @@ function carregarHeader(utilizador) {
         { nome: 'Listas', url: 'listas.html', disponivel: true },
         { nome: 'Clubes', url: 'clubes.html', disponivel: true },
         { nome: 'Sessões', url: 'sessoes.html', disponivel: true },
-        { nome: 'Perfil', url: 'perfil.html', disponivel: false }
+        { nome: 'Perfil', url: 'perfil.html', disponivel: true }
     ];
 
     if (utilizador.perfil === 'administrador') {

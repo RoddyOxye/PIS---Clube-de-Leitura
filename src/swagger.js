@@ -66,7 +66,27 @@ const camposSessao = {
     }
 };
 
-// Corpo dos pedidos
+const respostaPerfil = {
+    description: 'Perfil do utilizador autenticado.',
+    content: {
+        'application/json': {
+            schema: {
+                type: 'object',
+                properties: {
+                    id_utilizador: id,
+                    nome: { type: 'string' },
+                    email: { type: 'string', format: 'email' },
+                    perfil: {
+                        type: 'string',
+                        enum: ['leitor', 'administrador']
+                    }
+                }
+            }
+        }
+    }
+};
+
+/* Corpo dos pedidos */
 
 function body(properties, required = [], example) {
     return {
@@ -94,7 +114,7 @@ function bodyNome(maxLength, nome) {
     }, ['nome'], { nome });
 }
 
-// Respostas HTTP
+/* Respostas HTTP */
 
 const respostasHTTP = {
     200: 'Pedido efetuado com sucesso.',
@@ -220,8 +240,7 @@ Apenas membros do clube podem enviar e consultar mensagens.
         '/api/estado': {
             get: operacao(
                 'Estado', 'Verificar estado da API',
-                [200],
-                { security: [] }
+                [200], { security: [] }
             )
         },
 
@@ -312,7 +331,25 @@ Apenas membros do clube podem enviar e consultar mensagens.
         '/api/utilizadores/perfil': {
             get: operacao(
                 'Utilizadores', 'Consultar perfil',
-                [200, 401, 500]
+                [200, 401, 500],
+                {
+                    responses: {
+                        200: respostaPerfil
+                    }
+                }
+            ),
+
+            patch: operacao(
+                'Utilizadores', 'Atualizar perfil',
+                [200, 400, 401, 404, 500],
+                {
+                    description:
+                        'Permite alterar apenas o nome do utilizador autenticado.',
+                    requestBody: bodyNome(120, 'Novo nome'),
+                    responses: {
+                        200: respostaPerfil
+                    }
+                }
             )
         },
 
@@ -365,7 +402,8 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Livros', 'Consultar livro',
                 [200, 400, 401, 404, 500],
                 {
-                    description: 'Devolve os detalhes, autores, géneros e classificações.'
+                    description:
+                        'Devolve os detalhes, autores, géneros e classificações.'
                 }
             ),
 
@@ -397,7 +435,8 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Open Library', 'Pesquisar livros externos',
                 [200, 400, 401, 429, 500, 502, 504],
                 {
-                    description: 'Pesquisa até 15 livros por página na Open Library.',
+                    description:
+                        'Pesquisa até 15 livros por página na Open Library.',
 
                     parameters: [
                         {
@@ -421,24 +460,21 @@ Apenas membros do clube podem enviar e consultar mensagens.
                     responses: {
                         200: {
                             description: 'Lista de livros da página solicitada.',
-
                             headers: {
                                 'X-Tem-Mais': {
-                                    description: 'Indica se existem mais páginas disponíveis.',
+                                    description:
+                                        'Indica se existem mais páginas disponíveis.',
                                     schema: {
                                         type: 'string',
                                         enum: ['true', 'false']
                                     }
                                 }
                             },
-
                             content: {
                                 'application/json': {
                                     schema: {
                                         type: 'array',
-                                        items: {
-                                            type: 'object'
-                                        }
+                                        items: { type: 'object' }
                                     }
                                 }
                             }
@@ -453,7 +489,8 @@ Apenas membros do clube podem enviar e consultar mensagens.
                 'Open Library', 'Importar automaticamente um livro',
                 [200, 201, 400, 401, 404, 422, 429, 500, 502, 504],
                 {
-                    description: 'Importa um livro pelo ISBN ou devolve o ID do livro existente. Disponível para todos os utilizadores autenticados.',
+                    description:
+                        'Importa um livro pelo ISBN ou devolve o ID do livro existente. Disponível para todos os utilizadores autenticados.',
 
                     requestBody: body({
                         isbn: isbn13
@@ -475,7 +512,6 @@ Apenas membros do clube podem enviar e consultar mensagens.
                                 }
                             }
                         },
-
                         201: {
                             description: 'Livro importado com sucesso.',
                             content: {

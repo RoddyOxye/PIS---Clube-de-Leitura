@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Perfil | Clube de Leitura</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/perfil.css">
+
+    <script src="js/sessao.js" defer></script>
+    <script src="js/header.js" defer></script>
+    <script src="js/perfil.js" defer></script>
+</head>
+<body>
+
+    <header id="header" hidden></header>
+
+    <main class="pagina-perfil">
+
+        <p id="estado" role="status">
+            A carregar perfil...
+        </p>
+
+        <div id="conteudo" hidden>
+
+            <h1>O meu perfil</h1>
+
+            <!-- Informações do utilizador -->
+
+            <section class="cabecalho-perfil">
+
+                <div id="avatar-perfil" aria-hidden="true"></div>
+
+                <div class="informacao-perfil">
+
+                    <h2 id="nome-perfil"></h2>
+
+                    <p id="email-perfil"></p>
+
+                    <span id="tipo-perfil"></span>
+
+                </div>
+
+            </section>
+
+            <!-- Estatísticas -->
+
+            <section class="seccao-estatisticas">
+
+                <h2>As minhas leituras</h2>
+
+                <div class="estatisticas-perfil">
+
+                    <a href="biblioteca.html" class="cartao-estatistica">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 4h12v17l-6-4-6 4z"/>
+                        </svg>
+
+                        <strong id="total-quero-ler">—</strong>
+
+                        <span>Quero ler</span>
+
+                    </a>
+
+                    <a href="biblioteca.html" class="cartao-estatistica">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 7c-3-3-6-3-10-2v14c4-1 7-1 10 2 3-3 6-3 10-2V5c-4-1-7-1-10 2z"/>
+                            <path d="M12 7v14"/>
+                        </svg>
+
+                        <strong id="total-a-ler">—</strong>
+
+                        <span>A ler</span>
+
+                    </a>
+
+                    <a href="biblioteca.html" class="cartao-estatistica">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="m8 12 3 3 5-6"/>
+                        </svg>
+
+                        <strong id="total-lidos">—</strong>
+
+                        <span>Lidos</span>
+
+                    </a>
+
+                    <a href="listas.html" class="cartao-estatistica">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M8 6h12M8 12h12M8 18h12"/>
+                            <path d="M4 6h.01M4 12h.01M4 18h.01"/>
+                        </svg>
+
+                        <strong id="total-listas">—</strong>
+
+                        <span>Listas</span>
+
+                    </a>
+
+                </div>
+
+                <p id="estado-estatisticas" role="status"></p>
+
+            </section>
+
+            <!-- Dados pessoais -->
+
+            <section class="painel-perfil">
+
+                <h2>Dados pessoais</h2>
+
+                <form id="form-perfil">
+
+                    <label for="nome">Nome</label>
+
+                    <input
+                        type="text"
+                        id="nome"
+                        maxlength="120"
+                        autocomplete="name"
+                        required
+                    >
+
+                    <label for="email">Email</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        readonly
+                    >
+
+                    <p id="estado-perfil" role="status"></p>
+
+                    <div class="acoes-perfil">
+
+                        <button
+                            type="button"
+                            id="btn-cancelar"
+                            disabled
+                        >
+                            Cancelar alterações
+                        </button>
+
+                        <button
+                            type="submit"
+                            id="btn-guardar"
+                            disabled
+                        >
+                            Guardar alterações
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

@@ -107,6 +107,52 @@ router.get('/perfil', autenticar, async (req, res) => {
     res.json(req.utilizador);
 });
 
+router.patch('/perfil', autenticar, async (req, res) => {
+    const dados = req.body ?? {};
+
+    if (
+        typeof dados !== 'object' ||
+        Array.isArray(dados) ||
+        Object.keys(dados).length !== 1 ||
+        typeof dados.nome !== 'string' ||
+        !dados.nome.trim() ||
+        dados.nome.trim().length > 120
+    ) {
+        return res.status(400).json({
+            mensagem: 'Nome inválido.'
+        });
+    }
+
+    const nome = dados.nome.trim();
+
+    try {
+        if (nome !== req.utilizador.nome) {
+            const [resultado] = await db.execute(
+                'UPDATE utilizador SET nome = ? WHERE id_utilizador = ?',
+                [nome, req.utilizador.id_utilizador]
+            );
+
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({
+                    mensagem: 'Utilizador não encontrado.'
+                });
+            }
+        }
+
+        res.json({
+            ...req.utilizador,
+            nome
+        });
+
+    } catch (erro) {
+        console.error(erro);
+
+        res.status(500).json({
+            mensagem: 'Erro ao atualizar perfil.'
+        });
+    }
+});
+
 router.post('/google', async (req, res) => {
     const { idToken } = req.body ?? {};
 

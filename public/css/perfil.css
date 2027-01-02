@@ -1,0 +1,273 @@
+.pagina-perfil {
+    display: block;
+    min-height: auto;
+    max-width: 1000px;
+    text-align: left;
+}
+
+.pagina-perfil #conteudo {
+    width: 100%;
+}
+
+.pagina-perfil h1 {
+    font-family: Georgia, serif;
+    color: #355745;
+    font-size: 32px;
+    margin-bottom: 30px;
+}
+
+/* Cabeçalho do perfil */
+
+.cabecalho-perfil {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 35px;
+    background-color: #e5ece2;
+    border-radius: 16px;
+    margin-bottom: 35px;
+}
+
+#avatar-perfil {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    background-color: #355745;
+    color: white;
+    font-family: Georgia, serif;
+    font-size: 35px;
+    border-radius: 50%;
+}
+
+.informacao-perfil {
+    flex: 1;
+    min-width: 0;
+}
+
+.informacao-perfil h2 {
+    font-family: Georgia, serif;
+    color: #355745;
+    font-size: 30px;
+    overflow-wrap: anywhere;
+}
+
+#email-perfil {
+    color: #617466;
+    font-size: 15px;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+}
+
+#tipo-perfil {
+    display: inline-block;
+    padding: 6px 15px;
+    background-color: white;
+    color: #355745;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+/* Estatísticas */
+
+.seccao-estatisticas {
+    margin-bottom: 35px;
+}
+
+.seccao-estatisticas h2,
+.painel-perfil h2 {
+    font-family: Georgia, serif;
+    color: #355745;
+    font-size: 24px;
+}
+
+.estatisticas-perfil {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.cartao-estatistica {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 25px 15px;
+    background-color: white;
+    border-radius: 12px;
+    text-decoration: none;
+    text-align: center;
+    box-shadow: 0 3px 12px #0000000a;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.cartao-estatistica:hover {
+    background-color: #e5ece2;
+    transform: translateY(-2px);
+}
+
+.cartao-estatistica svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: #527a56;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.cartao-estatistica strong {
+    color: #355745;
+    font-size: 32px;
+}
+
+.cartao-estatistica span {
+    color: #777;
+    font-size: 14px;
+}
+
+/* Dados pessoais */
+
+.painel-perfil {
+    padding: 30px;
+    background-color: white;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px #0000000a;
+}
+
+#form-perfil label {
+    display: block;
+    color: #355745;
+    font-size: 14px;
+    margin: 20px 0 8px;
+}
+
+#form-perfil input {
+    width: 100%;
+    padding: 13px 15px;
+    background-color: white;
+    color: #333;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+#form-perfil input:focus {
+    outline: 2px solid #527a56;
+    outline-offset: 1px;
+}
+
+#form-perfil input[readonly] {
+    background-color: #f5f6f2;
+    color: #777;
+}
+
+/* Botões */
+
+.acoes-perfil {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+#btn-guardar {
+    padding: 13px 20px;
+    background-color: #355745;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#btn-guardar:hover:not(:disabled) {
+    background-color: #294536;
+}
+
+#btn-cancelar {
+    padding: 13px 20px;
+    background-color: transparent;
+    color: #355745;
+    border: 1px solid #355745;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#btn-cancelar:hover:not(:disabled) {
+    background-color: #e5ece2;
+}
+
+.pagina-perfil button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Mensagens */
+
+#estado-perfil,
+#estado-estatisticas {
+    margin-top: 15px;
+    color: #527a56;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+#estado-perfil:empty,
+#estado-estatisticas:empty {
+    display: none;
+}
+
+#estado-perfil.erro,
+#estado-estatisticas.erro {
+    color: #a34a4a;
+}
+
+.pagina-perfil a:focus-visible,
+.pagina-perfil button:focus-visible {
+    outline: 2px solid #527a56;
+    outline-offset: 3px;
+}
+
+/* Responsividade */
+
+@media (max-width: 750px) {
+    .estatisticas-perfil {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 500px) {
+    .cabecalho-perfil {
+        padding: 22px;
+        gap: 15px;
+    }
+
+    #avatar-perfil {
+        width: 65px;
+        height: 65px;
+        font-size: 24px;
+    }
+
+    .informacao-perfil h2 {
+        font-size: 22px;
+    }
+
+    #email-perfil {
+        font-size: 13px;
+    }
+
+    .painel-perfil {
+        padding: 20px;
+    }
+
+    .acoes-perfil button {
+        width: 100%;
+    }
+}
