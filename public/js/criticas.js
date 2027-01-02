@@ -44,6 +44,8 @@ async function iniciarCriticas(
             true
         );
     }
+
+    return idLivroCriticas;
 }
 
 async function carregarCriticas() {

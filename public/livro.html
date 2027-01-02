@@ -161,14 +161,43 @@
 
                 </div>
 
-                <button type="button" id="btn-listas-livro" aria-haspopup="dialog" disabled>
+                <div class="acoes-catalogo-livro">
+
+                <button
+                    type="button"
+                    id="btn-listas-livro"
+                    aria-haspopup="dialog"
+                    disabled
+                >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M4 6h12M4 12h9M4 18h9M18 10v8M14 14h8"/>
                     </svg>
 
                     Adicionar à lista
 
-                <p id="estado-detalhes" role="status"></p>
+                </button>
+
+                <button
+                    type="button"
+                    id="btn-importar-livro"
+                    hidden
+                    disabled
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/>
+                    </svg>
+
+                    <span id="texto-importar-livro">
+                        Adicionar ao catálogo
+                    </span>
+
+                </button>
+
+            </div>
+
+            <p id="estado-importacao" role="status"></p>
+
+            <p id="estado-detalhes" role="status"></p>
 
             </div>
 

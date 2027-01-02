@@ -241,3 +241,93 @@
         padding: 20px;
     }
 }
+
+/* Importação de livros externos */
+
+.acoes-catalogo-livro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.acoes-catalogo-livro #btn-listas-livro {
+    margin-top: 0;
+}
+
+#btn-importar-livro {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 250px;
+    max-width: 100%;
+    padding: 14px 20px;
+
+    background-color: white;
+    color: #355745;
+
+    border: 1px solid #355745;
+    border-radius: 8px;
+
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition: background-color 0.2s;
+}
+
+#btn-importar-livro:hover:not(:disabled) {
+    background-color: #e5ece2;
+}
+
+#btn-importar-livro:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#btn-importar-livro svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+#btn-importar-livro:focus-visible {
+    outline: 2px solid #527a56;
+    outline-offset: 3px;
+}
+
+#estado-importacao {
+    margin-top: 10px;
+    color: #527a56;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#estado-importacao:empty {
+    display: none;
+}
+
+#estado-importacao.erro {
+    color: #a34a4a;
+}
+
+@media (max-width: 650px) {
+    .acoes-catalogo-livro {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .acoes-catalogo-livro #btn-listas-livro,
+    #btn-importar-livro {
+        width: 100%;
+    }
+}

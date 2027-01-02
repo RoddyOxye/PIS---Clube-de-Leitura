@@ -11,6 +11,11 @@ const estadosLeitura = {
     lido: 'Lido'
 };
 
+const btnImportarLivro = document.getElementById('btn-importar-livro');
+const textoImportarLivro = document.getElementById('texto-importar-livro');
+const estadoImportacao = document.getElementById('estado-importacao');
+
+let pedidoImportacao = null;
 let idLivro = null;
 let isbnLivro = null;
 let estadoLeitura = '';
@@ -44,8 +49,11 @@ async function carregarPagina() {
         } else {
             const id = Number(parametros.get('id'));
 
-            if (!Number.isSafeInteger(id) ||
-                id < 1 || id > 4294967295) {
+            if (
+                !Number.isSafeInteger(id) ||
+                id < 1 ||
+                id > 4294967295
+            ) {
                 throw new Error('ID inválido.');
             }
 
@@ -59,12 +67,18 @@ async function carregarPagina() {
 
         iniciarListasLivro();
 
-        await iniciarCriticas(
+        const idCatalogo = await iniciarCriticas(
             utilizador.id_utilizador,
             idLivro,
             isbnLivro,
             importarLivro
         );
+
+        if (!idLivro && idCatalogo) {
+            idLivro = idCatalogo;
+        }
+
+        atualizarBotaoImportar();
 
     } catch (erro) {
         estado.hidden = false;
@@ -378,23 +392,91 @@ async function importarLivro() {
         return idLivro;
     }
 
-    const resposta = await enviarJSON(
-        '/api/openlibrary/importar',
-        'POST',
-        { isbn: isbnLivro }
-    );
-
-    const dados = await lerResposta(resposta);
-    const id = Number(dados.id_livro);
-
-    if (!Number.isSafeInteger(id) ||
-        id < 1 || id > 4294967295) {
-        throw new Error('ID do livro inválido.');
+    if (pedidoImportacao) {
+        return pedidoImportacao;
     }
 
-    idLivro = id;
+    btnImportarLivro.disabled = true;
 
-    return idLivro;
+    pedidoImportacao = (async () => {
+        const resposta = await enviarJSON(
+            '/api/openlibrary/importar',
+            'POST',
+            { isbn: isbnLivro }
+        );
+
+        const dados = await lerResposta(resposta);
+
+        const id = Number(dados.id_livro);
+
+        if (
+            !Number.isSafeInteger(id) ||
+            id < 1 ||
+            id > 4294967295
+        ) {
+            throw new Error('ID do livro inválido.');
+        }
+
+        idLivro = id;
+
+        return idLivro;
+    })();
+
+    try {
+        return await pedidoImportacao;
+
+    } finally {
+        pedidoImportacao = null;
+
+        atualizarBotaoImportar();
+    }
+}
+
+function atualizarBotaoImportar() {
+    const disponivel = Boolean(isbnLivro) &&
+        idLivro === null;
+
+    btnImportarLivro.hidden = !disponivel;
+
+    btnImportarLivro.disabled =
+        !disponivel || Boolean(pedidoImportacao);
+}
+
+async function importarManualmente() {
+    if (
+        btnImportarLivro.disabled ||
+        idLivro !== null
+    ) {
+        return;
+    }
+
+    btnImportarLivro.disabled = true;
+
+    textoImportarLivro.textContent =
+        'A importar...';
+
+    estadoImportacao.textContent = '';
+
+    estadoImportacao.classList.remove('erro');
+
+    try {
+        await importarLivro();
+
+        estadoImportacao.textContent =
+            '✓ Livro disponível no catálogo';
+
+    } catch (erro) {
+        estadoImportacao.textContent =
+            erro.message;
+
+        estadoImportacao.classList.add('erro');
+
+    } finally {
+        textoImportarLivro.textContent =
+            'Adicionar ao catálogo';
+
+        atualizarBotaoImportar();
+    }
 }
 
 async function guardarEstadoLeitura(novoEstado) {
@@ -554,5 +636,7 @@ window.addEventListener('pageshow', event => {
         window.location.reload();
     }
 });
+
+btnImportarLivro.addEventListener('click', importarManualmente);
 
 carregarPagina();
